@@ -1,0 +1,93 @@
+.hero-band {
+  background: var(--color-forest-deep);
+  border-radius: 0 0 28px 28px;
+  padding: 22px 20px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-band__glow {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(232, 163, 61, 0.16) 0%, rgba(232, 163, 61, 0) 65%);
+  pointer-events: none;
+}
+
+.hero-band__brand {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: #F1EDE4;
+  letter-spacing: -0.01em;
+  position: relative;
+  z-index: 1;
+}
+
+.hero {
+  position: relative;
+  width: 280px;
+  height: 190px;
+  margin: 4px auto -6px;
+  z-index: 1;
+}
+
+.hero__icon {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+}
+
+.hero__icon--1 { top: 4%;  left: 10%; transform: rotate(-8deg); }
+.hero__icon--2 { top: 0%;  left: 56%; transform: rotate(6deg); }
+.hero__icon--3 { top: 30%; left: 80%; transform: rotate(-5deg); }
+.hero__icon--4 { top: 62%; left: 70%; transform: rotate(9deg); }
+.hero__icon--5 { top: 66%; left: 16%; transform: rotate(-10deg); }
+.hero__icon--6 { top: 32%; left: -2%; transform: rotate(7deg); }
+
+.hero__icon-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  animation: hero-float 4.5s ease-in-out infinite;
+}
+
+.hero__icon--1 .hero__icon-inner { animation-delay: 0s; }
+.hero__icon--2 .hero__icon-inner { animation-delay: 0.6s; }
+.hero__icon--3 .hero__icon-inner { animation-delay: 1.2s; }
+.hero__icon--4 .hero__icon-inner { animation-delay: 1.8s; }
+.hero__icon--5 .hero__icon-inner { animation-delay: 2.4s; }
+.hero__icon--6 .hero__icon-inner { animation-delay: 3s; }
+
+.hero__center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: var(--color-marigold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(232, 163, 61, 0.35);
+}
+
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__icon-inner {
+    animation: none;
+  }
+}

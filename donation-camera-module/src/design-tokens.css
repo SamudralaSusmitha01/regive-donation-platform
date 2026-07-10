@@ -1,0 +1,71 @@
+:root {
+  /* --- Color: warm, tactile, grounded in a "second life for objects" theme --- */
+  --color-paper: #F1EDE4;
+  --color-paper-raised: #FBF9F4;
+  --color-ink: #23201B;
+  --color-ink-soft: #5C564A;
+  --color-border: #DDD6C8;
+
+  --color-forest: #2F5D50;
+  --color-forest-dark: #234942;
+  --color-forest-deep: #16332C;
+  --color-forest-tint: #E3ECE9;
+
+  --color-marigold: #E8A33D;
+  --color-marigold-tint: #FBEDD7;
+
+  --color-brick: #B0512D;
+  --color-brick-tint: #F7E6DE;
+
+  /* Category tag colors - the signature system, used everywhere a category appears */
+  --cat-clothing: #6B5B95;
+  --cat-clothing-tint: #ECE8F4;
+  --cat-food: #B0512D;
+  --cat-food-tint: #F7E6DE;
+  --cat-books: #2F5D50;
+  --cat-books-tint: #E3ECE9;
+  --cat-electronics: #2E6E8E;
+  --cat-electronics-tint: #E2ECF1;
+  --cat-furniture: #8A6240;
+  --cat-furniture-tint: #EFE7DD;
+  --cat-utensils: #C08A2E;
+  --cat-utensils-tint: #F6EBD6;
+  --cat-other: #6B6459;
+  --cat-other-tint: #EAE7E0;
+
+  /* --- Type --- */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* --- Spacing / shape --- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-card: 0 1px 2px rgba(35, 32, 27, 0.06), 0 4px 12px rgba(35, 32, 27, 0.05);
+  --shadow-card-hover: 0 2px 4px rgba(35, 32, 27, 0.08), 0 10px 24px rgba(35, 32, 27, 0.09);
+  --shadow-lift: 0 4px 10px rgba(47, 93, 80, 0.18), 0 1px 3px rgba(47, 93, 80, 0.12);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 0.15s var(--ease-out);
+  --transition-med: 0.3s var(--ease-out);
+
+  /* --- App shell width ---
+     Mobile: fills the viewport, exactly like before.
+     Tablet/desktop: widens into a centered "web app" panel instead of
+     staying pinned at phone width. Every fixed-position footer/bar in
+     the app reads this same variable so it always lines up with #root. */
+  --app-max-width: 480px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --app-max-width: 640px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --app-max-width: 800px;
+  }
+}

@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: donation_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: donation_admin
+      POSTGRES_PASSWORD: donation_dev_pw
+      POSTGRES_DB: donation_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - donation_db_data:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U donation_admin -d donation_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Optional: browser-based DB viewer, handy for a beginner to see the tables.
+  adminer:
+    image: adminer:latest
+    container_name: donation_db_admin
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    depends_on:
+      - db
+
+volumes:
+  donation_db_data:
