@@ -1,0 +1,62 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  /* Brand — "Regive": circulation / reuse, grounded in the forest-green
+     mark the rest of the platform already uses. Extended here with a
+     small set of category accents so color carries meaning (each accent
+     maps to one data domain) rather than decorating at random. */
+  --pine-950: #0d3229;
+  --pine-900: #123f33;
+  --pine-800: #17513f;
+  --forest-600: #1d6f5c;
+  --forest-500: #268a72;
+  --sage-200: #d7e6db;
+
+  --amber-600: #b97a1f;
+  --amber-100: #faedd6;
+
+  --berry-600: #a13d55;
+  --berry-100: #f7e2e6;
+
+  --sky-600: #2f74a3;
+  --sky-100: #e0eef7;
+
+  --paper: #f4f6f2;
+  --card: #ffffff;
+  --ink: #16241f;
+  --ink-muted: #5f7268;
+  --hairline: #e3e8e0;
+
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+}
+
+input {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--sage-200);
+  color: var(--pine-950);
+}

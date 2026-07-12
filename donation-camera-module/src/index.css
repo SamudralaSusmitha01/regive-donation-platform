@@ -1,0 +1,166 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+@import './design-tokens.css';
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  /* On desktop this shows around the centered app panel, so it reads as
+     a real page rather than a phone screen dropped on blank white. */
+  background: var(--color-forest-deep);
+  color: var(--color-ink);
+}
+
+#root {
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--color-paper);
+  position: relative;
+}
+
+/* Above phone width, stop pretending to be a phone: give the panel its
+   own edges, a shadow, and breathing room from the page background. */
+@media (min-width: 640px) {
+  body {
+    padding: 32px 16px;
+  }
+
+  #root {
+    min-height: calc(100vh - 64px);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 60px rgba(22, 51, 44, 0.35);
+    overflow: hidden;
+  }
+}
+
+#root::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+button {
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.app-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-forest);
+  animation: app-spin 0.8s linear infinite;
+}
+
+@keyframes app-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Every screen fades + slides up slightly on entry, so moving through the
+   flow feels like a real app rather than static page swaps. */
+.screen-enter {
+  animation: screen-enter-anim 0.45s var(--ease-out);
+}
+
+@keyframes screen-enter-anim {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Buttons: consistent press feedback everywhere */
+button {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), opacity var(--transition-fast);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-primary-lg {
+  display: inline-flex;
+  align-items: center;
+  padding: 16px 32px;
+  border-radius: 999px;
+  border: none;
+  background: var(--color-forest);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 16.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-lift);
+}
+
+.btn-primary-lg:hover {
+  background: var(--color-forest-dark);
+}
+
+.btn-text-link {
+  background: none;
+  border: none;
+  color: var(--color-ink-soft);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  margin-top: 14px;
+}
+
+.btn-text-link:hover {
+  color: var(--color-forest-dark);
+}
+
+
+/* Screen transition - every screen fades + rises in slightly on mount */
+.screen-enter {
+  animation: screen-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-enter {
+    animation: none;
+  }
+  button:active {
+    transform: none;
+  }
+}
+

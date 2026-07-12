@@ -1,0 +1,204 @@
+.pickup-scheduler {
+  padding: 20px 16px 96px;
+}
+
+.pickup-scheduler__title {
+  font-size: 21px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--color-ink);
+}
+
+.pickup-scheduler__subtitle {
+  font-size: 13.5px;
+  color: var(--color-ink-soft);
+  margin: 0 0 18px;
+}
+
+.pickup-scheduler__section-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  margin: 20px 0 8px;
+}
+
+.pickup-scheduler__field {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-paper-raised);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-ink);
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+
+.pickup-scheduler__field:focus {
+  outline: none;
+  border-color: var(--color-forest);
+}
+
+.pickup-scheduler__dates {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.pickup-scheduler__date-chip {
+  flex: 0 0 auto;
+  width: 56px;
+  padding: 8px 0;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-paper-raised);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+}
+
+.pickup-scheduler__date-chip:hover {
+  border-color: var(--color-forest);
+  transform: translateY(-1px);
+}
+
+.pickup-scheduler__date-chip.selected {
+  border-color: var(--color-forest);
+  background: var(--color-forest-tint);
+}
+
+.pickup-scheduler__date-chip .weekday {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--color-ink-soft);
+}
+
+.pickup-scheduler__date-chip .day {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 2px;
+  color: var(--color-ink);
+}
+
+.pickup-scheduler__slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pickup-scheduler__slot {
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-paper-raised);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: center;
+  color: var(--color-ink);
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+}
+
+.pickup-scheduler__slot:hover {
+  border-color: var(--color-forest);
+  transform: translateY(-1px);
+}
+
+.pickup-scheduler__slot.selected {
+  border-color: var(--color-forest);
+  background: var(--color-forest-tint);
+  color: var(--color-forest-dark);
+  font-weight: 600;
+}
+
+.pickup-scheduler__error {
+  color: var(--color-brick);
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.pickup-scheduler__footer {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  padding: 12px 16px;
+  background: var(--color-paper-raised);
+  border-top: 1px solid var(--color-border);
+}
+
+.pickup-scheduler__footer button {
+  width: 100%;
+  padding: 13px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--color-forest);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pickup-scheduler__footer button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pickup-confirmation {
+  padding: 44px 20px;
+  text-align: center;
+}
+
+.pickup-confirmation__title {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--color-ink);
+}
+
+.pickup-confirmation__card {
+  text-align: left;
+  border: 1px solid var(--color-border);
+  background: var(--color-paper-raised);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+  margin: 20px 0;
+}
+
+.pickup-confirmation__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: 13.5px;
+  border-top: 1px solid var(--color-border);
+}
+
+.pickup-confirmation__row:first-child {
+  border-top: none;
+}
+
+.pickup-confirmation__row span:first-child {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-soft);
+}
+
+.pickup-confirmation__row span:last-child {
+  font-weight: 500;
+  text-align: right;
+  color: var(--color-ink);
+}
