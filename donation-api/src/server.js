@@ -7,6 +7,7 @@ import demandsRouter from "./routes/demands.js";
 import matchRouter from "./routes/match.js";
 import submissionsRouter from "./routes/submissions.js";
 import notificationsRouter from "./routes/notifications.js";
+import adminRouter from "./routes/admin.js";
 
 dotenv.config();
 
@@ -34,7 +35,7 @@ app.use("/api/demands", demandsRouter);
 app.use("/api/match", matchRouter);
 app.use("/api/submissions", submissionsRouter);
 app.use("/api/notifications", notificationsRouter);
-
+app.use("/api/admin", adminRouter);
 app.use((req, res) => {
   res.status(404).json({ error: "Not found" });
 });

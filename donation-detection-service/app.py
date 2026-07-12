@@ -23,7 +23,7 @@ from PIL import Image
 from ultralytics import YOLO
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "models", "best.pt")
-MIN_CONFIDENCE = 0.35
+MIN_CONFIDENCE = 0.3
 
 app = Flask(__name__)
 CORS(app)
@@ -63,11 +63,15 @@ def detect():
     except Exception:
         return jsonify({"error": "Could not read image"}), 400
 
-    results = model.predict(img, conf=MIN_CONFIDENCE, verbose=False)
+    print(f"[debug] image size: {img.size}")  # confirms the image actually arrived
+
+    results = model.predict(img, conf=0.01, verbose=False)
     result = results[0]
 
-    # Group repeated detections of the same class into one line with a quantity,
-    # same shape the frontend's realDetection.js / mockDetection.js already use.
+    # TEMP DEBUG - see everything the model detected, even weak guesses
+    for box in result.boxes:
+        print(model.names[int(box.cls[0])], float(box.conf[0]))
+
     grouped = defaultdict(lambda: {"quantity": 0, "confidence": 0.0})
     for box in result.boxes:
         class_id = int(box.cls[0])
@@ -80,7 +84,7 @@ def detect():
 
     items = [
         {
-            "category": class_name,  # your custom classes should already match app categories
+            "category": class_name,
             "label": class_name.capitalize(),
             "quantity": data["quantity"],
             "confidence": round(data["confidence"], 2)
