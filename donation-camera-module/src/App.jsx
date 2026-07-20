@@ -10,6 +10,7 @@ import WaitlistConfirmation from "./components/WaitlistConfirmation.jsx";
 import DonorDashboard from "./components/DonorDashboard.jsx";
 import StepProgress from "./components/StepProgress.jsx";
 import Hero from "./components/Hero.jsx";
+import DemandHighlights from "./components/DemandHighlights.jsx";
 import Loader from "./components/Loader.jsx";
 import { runDetection, preloadModel } from "./lib/serverDetection.js";
 import { matchCart, createSubmission, createWaitlistEntry } from "./lib/api.js";
@@ -59,11 +60,26 @@ export default function App() {
     setScreen("cart");
   };
 
+  /** Best-effort browser geolocation - resolves to null instead of rejecting if denied/unavailable/slow. */
+  const getDonorLocation = () =>
+    new Promise((resolve) => {
+      if (!navigator.geolocation) {
+        resolve(null);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+        () => resolve(null), // denied or errored - matching still works, just without a distance shown
+        { timeout: 5000, maximumAge: 5 * 60 * 1000 }
+      );
+    });
+
   const runMatching = async (items) => {
     setScreen("matching");
     setMatchError(null);
     try {
-      const results = await matchCart(items);
+      const donorLocation = await getDonorLocation();
+      const results = await matchCart(items, donorLocation);
       setMatches(results);
       setScreen("results");
     } catch (err) {
@@ -208,7 +224,12 @@ export default function App() {
     if (screen === "confirmed") {
       return (
         <div className="screen-enter">
-          <PickupConfirmation result={confirmation} items={confirmedItems} onStartOver={resetAll} />
+          <PickupConfirmation
+            result={confirmation}
+            items={confirmedItems}
+            onStartOver={resetAll}
+            onViewDashboard={() => setScreen("dashboard")}
+          />
         </div>
       );
     }
@@ -229,7 +250,12 @@ export default function App() {
     if (screen === "waitlisted") {
       return (
         <div className="screen-enter">
-          <WaitlistConfirmation result={waitlistResult} items={confirmedItems} onStartOver={resetAll} />
+          <WaitlistConfirmation
+            result={waitlistResult}
+            items={confirmedItems}
+            onStartOver={resetAll}
+            onViewDashboard={() => setScreen("dashboard")}
+          />
         </div>
       );
     }
@@ -245,6 +271,7 @@ export default function App() {
     return (
       <div className="screen-enter">
         <Hero />
+        <DemandHighlights />
         <div style={styles.start}>
           <div style={styles.startBadge}>Donation platform</div>
           <h1 style={styles.startTitle}>

@@ -20,3 +20,11 @@ Thumbs.db
 # Python venv (if you create one)
 venv/
 env/
+# Vite cache
+.vite/
+
+# ZIP files
+*.zip
+
+# Ignore YOLO model
+*.pt

@@ -24,10 +24,11 @@ router.post("/", async (req, res) => {
       `SELECT d.*, n.name AS ngo_name, n.latitude AS ngo_latitude, n.longitude AS ngo_longitude
        FROM ngo_demands d
        JOIN ngos n ON n.id = d.ngo_id
-       WHERE d.expiry_date IS NULL OR d.expiry_date >= CURRENT_DATE`
+       WHERE d.status = 'open'
+         AND (d.expiry_date IS NULL OR d.expiry_date >= CURRENT_DATE)`
     );
 
-    const ranked = matchCartToNgos(items, demandsResult.rows, donorLocation || null);
+    const ranked = await matchCartToNgos(items, demandsResult.rows, donorLocation || null);
     res.json({ matches: ranked });
   } catch (err) {
     console.error(err);

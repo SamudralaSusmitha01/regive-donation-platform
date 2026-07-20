@@ -137,6 +137,24 @@ router.patch("/ngos/:id/verify", async (req, res) => {
   }
 });
 
+// DELETE /api/admin/ngos/:id
+// Removes an NGO entirely. This cascades to their demand registry entries
+// and any matches (see the ON DELETE CASCADE foreign keys in the schema),
+// so donation history tied to them will lose its NGO reference - donors'
+// past submissions stay, just without a linked NGO name.
+router.delete("/ngos/:id", async (req, res) => {
+  try {
+    const result = await pool.query(`DELETE FROM ngos WHERE id = $1 RETURNING id, name`, [req.params.id]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "NGO not found" });
+    }
+    res.status(204).send();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to delete NGO" });
+  }
+});
+
 // GET /api/admin/health
 // Checks the pieces of the platform this API can actually see: itself,
 // the database, and (if configured) the YOLOv8 detection service.

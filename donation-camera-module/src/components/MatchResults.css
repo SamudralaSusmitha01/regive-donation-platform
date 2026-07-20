@@ -64,6 +64,20 @@
   color: #8A5F17;
 }
 
+.match-card__distance {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--color-ink-soft);
+  margin-bottom: 10px;
+}
+
+.match-card__distance--unknown {
+  font-style: italic;
+  opacity: 0.85;
+}
+
 .match-card__item {
   font-size: 13px;
   color: var(--color-ink-soft);

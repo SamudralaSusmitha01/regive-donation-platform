@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
-import { listNgoMatches, updateSubmissionStatus } from "../lib/api.js";
+import { listNgoMatches, updateSubmissionStatus, qrCodeImageUrl } from "../lib/api.js";
+import { useNgoEvents } from "../lib/useNgoEvents.js";
+import StatusTracker from "./StatusTracker.jsx";
 
 const STATUS_LABELS = {
   pickup_scheduled: "Pickup scheduled",
@@ -15,6 +17,8 @@ export default function IncomingDonations({ ngo }) {
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [qrOpenFor, setQrOpenFor] = useState(null);
+  const [toast, setToast] = useState(null);
 
   const load = () => {
     setLoading(true);
@@ -26,6 +30,16 @@ export default function IncomingDonations({ ngo }) {
 
   useEffect(load, [ngo.id]);
 
+  useNgoEvents(ngo.id, (data) => {
+    setToast(
+      data.donorName
+        ? `New donation from ${data.donorName} (${data.itemCount || 1} item${data.itemCount === 1 ? "" : "s"})`
+        : "A new donation just came in"
+    );
+    load();
+    setTimeout(() => setToast(null), 6000);
+  });
+
   const handleStatusChange = async (submissionId, status) => {
     try {
       await updateSubmissionStatus(submissionId, status);
@@ -35,18 +49,25 @@ export default function IncomingDonations({ ngo }) {
     }
   };
 
+
+
   return (
     <div>
-      <h3 style={{ marginBottom: 4 }}>Incoming donations</h3>
-      <p style={{ color: "#666", fontSize: 13, marginBottom: 16 }}>
-        Donations matched and scheduled with your organization.
-      </p>
+      {toast && <div className="live-toast">🔔 {toast}</div>}
+
+      <div className="page-heading">
+        <div className="page-eyebrow">Workflow</div>
+        <h2 className="page-title">Incoming donations</h2>
+        <p className="page-subtitle">Donations matched and scheduled with your organization. Updates live - no refresh needed.</p>
+      </div>
 
       {error && <div className="error-text">{error}</div>}
-      {loading && <p style={{ color: "#888" }}>Loading…</p>}
+      {loading && <p className="muted">Loading…</p>}
 
       {!loading && matches.length === 0 && (
-        <div className="empty-state">No donations matched yet. They'll show up here once a donor is matched to you.</div>
+        <div className="empty-state">
+          No donations matched yet. They'll show up here once a donor is matched to you.
+        </div>
       )}
 
       {!loading &&
@@ -71,12 +92,20 @@ export default function IncomingDonations({ ngo }) {
             <div className="donation-card__items">
               {m.items.map((item, i) => (
                 <div key={i}>
-                  {item.quantity}× {item.label} <span style={{ color: "#999" }}>({item.category})</span>
+                  {item.quantity}× {item.label} <span className="muted">({item.category})</span>
                 </div>
               ))}
             </div>
 
+            <StatusTracker submissionId={m.submission_id} currentStatus={m.submission_status} />
+
             <div className="donation-card__actions">
+              <button
+                className="btn-secondary"
+                onClick={() => setQrOpenFor(qrOpenFor === m.submission_id ? null : m.submission_id)}
+              >
+                {qrOpenFor === m.submission_id ? "Hide scan code" : "Show scan code"}
+              </button>
               <select
                 className="status-select"
                 value={m.submission_status}
@@ -87,6 +116,33 @@ export default function IncomingDonations({ ngo }) {
                 ))}
               </select>
             </div>
+
+            {qrOpenFor === m.submission_id && (
+              <div className="donation-qr">
+                <div className="donation-qr__item">
+                  <img
+                    src={qrCodeImageUrl(m.submission_id, "collected")}
+                    alt="QR code to mark as collected"
+                    width={140}
+                    height={140}
+                  />
+                  <p className="donation-qr__label">Scan at pickup → marks "Collected"</p>
+                </div>
+                <div className="donation-qr__item">
+                  <img
+                    src={qrCodeImageUrl(m.submission_id, "delivered")}
+                    alt="QR code to mark as delivered"
+                    width={140}
+                    height={140}
+                  />
+                  <p className="donation-qr__label">Scan at delivery → marks "Delivered"</p>
+                </div>
+                <p className="muted donation-qr__hint">
+                  Print or display these - scanning either one auto-updates status immediately,
+                  no login or button-tapping needed on the scanning device.
+                </p>
+              </div>
+            )}
           </div>
         ))}
     </div>

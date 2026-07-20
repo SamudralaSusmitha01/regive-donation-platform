@@ -1,6 +1,11 @@
 import { Router } from "express";
+import QRCode from "qrcode";
 import { pool } from "../db.js";
 import { sendNotification, donorPickupConfirmation, ngoNewDonationAlert, waitlistConfirmation } from "../lib/notifications.js";
+import { requireNgoAuth } from "../lib/ngoAuth.js";
+import { publishToNgo } from "../lib/ngoEvents.js";
+
+const NGO_PORTAL_URL = process.env.NGO_PORTAL_URL || "http://localhost:5174";
 
 const router = Router();
 
@@ -51,6 +56,12 @@ router.post("/waitlist", async (req, res) => {
       [donorId]
     );
     const submissionId = submissionResult.rows[0].id;
+
+    await client.query(
+      `INSERT INTO donation_status_history (submission_id, status, note)
+       VALUES ($1, 'waiting_list', 'No matching NGO demand found at submission time')`,
+      [submissionId]
+    );
 
     for (const item of items) {
       await client.query(
@@ -199,11 +210,30 @@ router.post("/", async (req, res) => {
       [submissionId, ngoId]
     );
 
+    // Log the tracking history. Both stages happen together at submission
+    // time in the current flow (donor picks NGO + slot in one step), but
+    // recording both keeps the timeline meaningful rather than skipping
+    // straight to "pickup_scheduled" with no "matched" entry before it.
+    await client.query(
+      `INSERT INTO donation_status_history (submission_id, status, changed_by_ngo_id)
+       VALUES ($1, 'matched', $2), ($1, 'pickup_scheduled', $2)`,
+      [submissionId, ngoId]
+    );
+
     const ngoResult = await client.query(`SELECT name, email FROM ngos WHERE id = $1`, [ngoId]);
 
     await client.query("COMMIT");
 
     const ngo = ngoResult.rows[0];
+
+    // Real-time push to the NGO portal, if they're currently connected -
+    // the whole point of this feature: no refresh needed to see a new
+    // donation show up.
+    publishToNgo(ngoId, "new_match", {
+      submissionId,
+      donorName: donor.name,
+      itemCount: items.length
+    });
 
     // Notifications are best-effort - sent after the transaction commits so
     // a notification hiccup never rolls back a real submission.
@@ -302,24 +332,180 @@ const VALID_STATUSES = [
   "pickup_scheduled", "collected", "delivered", "acknowledged", "cancelled"
 ];
 
-// PATCH /api/submissions/:id/status - NGO/donor updates workflow status
-router.patch("/:id/status", async (req, res) => {
+// The next automatic stage a QR scan advances to, based on current status.
+/** Shared helper: updates status and logs a history entry in one place. */
+async function applyStatusChange(submissionId, newStatus, ngoId, note = null) {
+  const current = await pool.query(`SELECT status FROM donation_submissions WHERE id = $1`, [submissionId]);
+  if (current.rows.length === 0) return { notFound: true };
+  if (current.rows[0].status === newStatus) return { noOp: true, status: newStatus };
+
+  const result = await pool.query(
+    `UPDATE donation_submissions SET status = $1 WHERE id = $2 RETURNING id, status`,
+    [newStatus, submissionId]
+  );
+
+  await pool.query(
+    `INSERT INTO donation_status_history (submission_id, status, changed_by_ngo_id, note)
+     VALUES ($1, $2, $3, $4)`,
+    [submissionId, newStatus, ngoId, note]
+  );
+
+  return { updated: true, status: result.rows[0].status };
+}
+
+// PATCH /api/submissions/:id/status - NGO manually sets a specific status
+// (kept as a manual override/fallback for cases the QR flow doesn't cover -
+// e.g. correcting a mistake, or marking 'acknowledged' after review, which
+// is a judgment call rather than a physical scan event)
+router.patch("/:id/status", requireNgoAuth, async (req, res) => {
   const { status } = req.body;
   if (!VALID_STATUSES.includes(status)) {
     return res.status(400).json({ error: `status must be one of: ${VALID_STATUSES.join(", ")}` });
   }
+
+  const owns = await pool.query(`SELECT ngo_id FROM matches WHERE submission_id = $1`, [req.params.id]);
+  if (owns.rows.length === 0) {
+    return res.status(404).json({ error: "Submission not found" });
+  }
+  if (owns.rows[0].ngo_id !== req.ngo.ngoId) {
+    return res.status(403).json({ error: "You don't have access to this donation" });
+  }
+
+  try {
+    const result = await applyStatusChange(req.params.id, status, req.ngo.ngoId);
+    if (result.notFound) return res.status(404).json({ error: "Submission not found" });
+    res.json({ id: req.params.id, status: result.status });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to update status" });
+  }
+});
+
+// GET /api/submissions/:id/tracking - full timeline for the "real tracking" view
+router.get("/:id/tracking", async (req, res) => {
+  try {
+    const submissionResult = await pool.query(
+      `SELECT s.id, s.status, s.pickup_date, s.pickup_time_slot, s.created_at,
+              d.name AS donor_name
+       FROM donation_submissions s
+       JOIN donors d ON d.id = s.donor_id
+       WHERE s.id = $1`,
+      [req.params.id]
+    );
+    if (submissionResult.rows.length === 0) {
+      return res.status(404).json({ error: "Submission not found" });
+    }
+
+    const historyResult = await pool.query(
+      `SELECT h.status, h.changed_at, h.note, n.name AS changed_by_ngo_name
+       FROM donation_status_history h
+       LEFT JOIN ngos n ON n.id = h.changed_by_ngo_id
+       WHERE h.submission_id = $1
+       ORDER BY h.changed_at ASC`,
+      [req.params.id]
+    );
+
+    const matchResult = await pool.query(
+      `SELECT n.name AS ngo_name FROM matches m JOIN ngos n ON n.id = m.ngo_id WHERE m.submission_id = $1`,
+      [req.params.id]
+    );
+
+    res.json({
+      submission: submissionResult.rows[0],
+      ngoName: matchResult.rows[0]?.ngo_name || null,
+      history: historyResult.rows
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch tracking history" });
+  }
+});
+
+// ---------- Automatic QR-based check-in ----------
+// Two physical scan points: "collected" (volunteer picks up at the donor's
+// location) and "delivered" (items arrive at the NGO). Scanning either QR
+// code hits the public check-in endpoint below and auto-advances status -
+// no login, no manual dropdown, just a phone camera at the actual moment
+// it happens.
+
+const SCAN_STAGES = {
+  collected: { allowedFrom: ["matched", "packaging_notified", "pickup_scheduled"] },
+  delivered: { allowedFrom: ["collected"] }
+};
+
+// GET /api/submissions/:id/qrcode/:stage - PNG image of the scannable QR code
+router.get("/:id/qrcode/:stage", async (req, res) => {
+  const { id, stage } = req.params;
+  if (!SCAN_STAGES[stage]) {
+    return res.status(400).json({ error: `stage must be one of: ${Object.keys(SCAN_STAGES).join(", ")}` });
+  }
+
+  try {
+    const result = await pool.query(`SELECT scan_token FROM donation_submissions WHERE id = $1`, [id]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Submission not found" });
+    }
+    const scanToken = result.rows[0].scan_token;
+    const scanUrl = `${NGO_PORTAL_URL}/scan/${id}/${stage}?token=${scanToken}`;
+
+    const pngBuffer = await QRCode.toBuffer(scanUrl, { width: 300, margin: 2 });
+    res.set("Content-Type", "image/png");
+    res.send(pngBuffer);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to generate QR code" });
+  }
+});
+
+// GET /api/submissions/:id/checkin/:stage?token=... - the actual scan action.
+// Public on purpose (a volunteer scanning at a doorstep isn't logged into
+// anything) - security comes from the opaque scan_token, not from auth.
+router.get("/:id/checkin/:stage", async (req, res) => {
+  const { id, stage } = req.params;
+  const { token } = req.query;
+
+  const stageConfig = SCAN_STAGES[stage];
+  if (!stageConfig) {
+    return res.status(400).json({ error: `stage must be one of: ${Object.keys(SCAN_STAGES).join(", ")}` });
+  }
+  if (!token) {
+    return res.status(400).json({ error: "Missing scan token" });
+  }
+
   try {
     const result = await pool.query(
-      `UPDATE donation_submissions SET status = $1 WHERE id = $2 RETURNING id, status`,
-      [status, req.params.id]
+      `SELECT status, scan_token FROM donation_submissions WHERE id = $1`,
+      [id]
     );
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "Submission not found" });
     }
-    res.json(result.rows[0]);
+
+    const submission = result.rows[0];
+    if (submission.scan_token !== token) {
+      return res.status(403).json({ error: "Invalid scan token" });
+    }
+
+    if (submission.status === stage) {
+      return res.json({ ok: true, status: stage, alreadyDone: true });
+    }
+    if (!stageConfig.allowedFrom.includes(submission.status)) {
+      return res.status(409).json({
+        error: `Can't mark as '${stage}' from current status '${submission.status}'`
+      });
+    }
+
+    await pool.query(`UPDATE donation_submissions SET status = $1 WHERE id = $2`, [stage, id]);
+    await pool.query(
+      `INSERT INTO donation_status_history (submission_id, status, note)
+       VALUES ($1, $2, 'Auto-advanced via QR scan check-in')`,
+      [id, stage]
+    );
+
+    res.json({ ok: true, status: stage, alreadyDone: false });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Failed to update status" });
+    res.status(500).json({ error: "Check-in failed" });
   }
 });
 

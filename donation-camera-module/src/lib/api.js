@@ -54,6 +54,21 @@ export async function createWaitlistEntry({ donor, items }) {
 }
 
 /**
+ * Fetches every open NGO demand, so the donor app can show "what's needed
+ * right now" before the donor even opens the camera.
+ */
+export async function fetchOpenDemands() {
+  const res = await fetch(`${API_URL}/api/demands`);
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Failed to fetch demands (${res.status})`);
+  }
+
+  return res.json();
+}
+
+/**
  * Fetches every submission a donor has made, for the status dashboard.
  */
 export async function fetchDonorSubmissions(donorEmail) {

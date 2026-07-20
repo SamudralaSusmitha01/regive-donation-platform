@@ -30,6 +30,12 @@ export const setNgoVerified = (token, ngoId, verified) =>
     body: JSON.stringify({ verified })
   });
 
+export const deleteAdminNgo = (token, ngoId) =>
+  request(`/api/admin/ngos/${ngoId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
 export const fetchAdminHealth = (token) =>
   request("/api/admin/health", { headers: { Authorization: `Bearer ${token}` } });
 

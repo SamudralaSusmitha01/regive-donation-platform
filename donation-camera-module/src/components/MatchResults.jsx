@@ -1,4 +1,4 @@
-import { Building2 } from "lucide-react";
+import { Building2, MapPin } from "lucide-react";
 import CategoryTag from "./CategoryTag.jsx";
 import "./MatchResults.css";
 
@@ -52,6 +52,17 @@ export default function MatchResults({ matches, error, onRetry, onSelectNgo, onJ
             </span>
             <span className="match-card__score">{Math.round(m.overallScore)}% match</span>
           </div>
+          {m.distanceKm != null ? (
+            <div className="match-card__distance">
+              <MapPin size={13} strokeWidth={2.25} />
+              {m.distanceKm < 1 ? "Less than 1 km away" : `${m.distanceKm} km away`}
+            </div>
+          ) : (
+            <div className="match-card__distance match-card__distance--unknown">
+              <MapPin size={13} strokeWidth={2.25} />
+              Distance unavailable - enable location to see how far this NGO is
+            </div>
+          )}
           {m.matchedItems.map((item, i) => (
             <div className="match-card__item" key={i}>
               <div className="match-card__item-top">

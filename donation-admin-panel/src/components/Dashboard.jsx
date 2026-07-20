@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchAdminDonations, fetchAdminNgos, fetchAdminHealth, fetchAdminMetrics, setNgoVerified } from "../lib/api.js";
+import { fetchAdminDonations, fetchAdminNgos, fetchAdminHealth, fetchAdminMetrics, setNgoVerified, deleteAdminNgo } from "../lib/api.js";
 import { IconBox, IconHeart, IconPulse, IconLeaf, IconArrowUpRight, IconLogout } from "./icons.jsx";
 import "./Dashboard.css";
 
@@ -63,12 +63,23 @@ function DonationsTable({ donations }) {
   );
 }
 
-function NgosTable({ ngos, onSetVerified, busyId }) {
+function NgosTable({ ngos, onSetVerified, onDelete, busyId }) {
   if (ngos.length === 0) {
     return <p className="admin-empty">No NGOs registered yet.</p>;
   }
   const sorted = [...ngos].sort((a, b) => Number(a.verified) - Number(b.verified));
   const pendingCount = ngos.filter((n) => !n.verified).length;
+
+  const handleDeleteClick = (n) => {
+    const activityNote =
+      Number(n.demand_count) > 0 || Number(n.match_count) > 0
+        ? ` This will also remove their ${n.demand_count} demand(s) and unlink ${n.match_count} match(es).`
+        : "";
+    const confirmed = window.confirm(
+      `Delete "${n.name}" permanently? This can't be undone.${activityNote}`
+    );
+    if (confirmed) onDelete(n.id);
+  };
 
   return (
     <>
@@ -108,13 +119,22 @@ function NgosTable({ ngos, onSetVerified, busyId }) {
                 <td>{n.match_count}</td>
                 <td>{formatDate(n.created_at)}</td>
                 <td>
-                  <button
-                    className={`admin-action-btn ${n.verified ? "admin-action-btn--revoke" : "admin-action-btn--approve"}`}
-                    disabled={busyId === n.id}
-                    onClick={() => onSetVerified(n.id, !n.verified)}
-                  >
-                    {busyId === n.id ? "\u2026" : n.verified ? "Revoke" : "Approve"}
-                  </button>
+                  <div className="admin-table__actions">
+                    <button
+                      className={`admin-action-btn ${n.verified ? "admin-action-btn--revoke" : "admin-action-btn--approve"}`}
+                      disabled={busyId === n.id}
+                      onClick={() => onSetVerified(n.id, !n.verified)}
+                    >
+                      {busyId === n.id ? "\u2026" : n.verified ? "Revoke" : "Approve"}
+                    </button>
+                    <button
+                      className="admin-action-btn admin-action-btn--delete"
+                      disabled={busyId === n.id}
+                      onClick={() => handleDeleteClick(n)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -252,6 +272,21 @@ export default function Dashboard({ token, username, onLogout }) {
     }
   };
 
+  const handleDeleteNgo = async (ngoId) => {
+    setBusyNgoId(ngoId);
+    try {
+      await deleteAdminNgo(token, ngoId);
+      const ngosRes = await fetchAdminNgos(token);
+      setNgos(ngosRes.ngos);
+      const metricsRes = await fetchAdminMetrics(token);
+      setMetrics(metricsRes);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyNgoId(null);
+    }
+  };
+
   const activeNav = NAV_ITEMS.find((n) => n.id === tab);
   const counts = { donations: donations?.length, ngos: ngos?.length };
 
@@ -321,7 +356,7 @@ export default function Dashboard({ token, username, onLogout }) {
 
         <div className="admin-content">
           {tab === "donations" && (donations ? <DonationsTable donations={donations} /> : <p className="admin-empty">Loading…</p>)}
-          {tab === "ngos" && (ngos ? <NgosTable ngos={ngos} onSetVerified={handleSetVerified} busyId={busyNgoId} /> : <p className="admin-empty">Loading…</p>)}
+          {tab === "ngos" && (ngos ? <NgosTable ngos={ngos} onSetVerified={handleSetVerified} onDelete={handleDeleteNgo} busyId={busyNgoId} /> : <p className="admin-empty">Loading…</p>)}
           {tab === "health" && <SystemHealth health={health} />}
           {tab === "impact" && <ImpactMetrics metrics={metrics} />}
         </div>

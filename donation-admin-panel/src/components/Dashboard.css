@@ -388,6 +388,21 @@
   color: var(--berry-600);
 }
 
+.admin-action-btn--delete {
+  background: transparent;
+  color: var(--berry-600);
+  border: 1px solid var(--berry-100);
+}
+
+.admin-action-btn--delete:hover:not(:disabled) {
+  background: var(--berry-100);
+}
+
+.admin-table__actions {
+  display: flex;
+  gap: 8px;
+}
+
 /* ===== System health ===== */
 
 .admin-health__overall {
