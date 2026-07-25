@@ -1,7 +1,7 @@
 import "./PickupScheduler.css";
 import PackagingChecklist from "./PackagingChecklist.jsx";
 
-export default function PickupConfirmation({ result, items, onStartOver }) {
+export default function PickupConfirmation({ result, items, onStartOver, onTrack }) {
   const dateLabel = new Date(result.pickupDate).toLocaleDateString(undefined, {
     weekday: "long",
     month: "long",
@@ -34,23 +34,44 @@ export default function PickupConfirmation({ result, items, onStartOver }) {
 
       <PackagingChecklist items={items} />
 
-      <button
-        onClick={onStartOver}
-        style={{
-          marginTop: 20,
-          padding: "12px 24px",
-          borderRadius: 999,
-          border: "none",
-          background: "var(--color-forest)",
-          color: "#fff",
-          fontFamily: "var(--font-body)",
-          fontWeight: 600,
-          fontSize: 15,
-          cursor: "pointer"
-        }}
-      >
-        Donate again
-      </button>
+      <div
+  style={{
+    display: "flex",
+    gap: "12px",
+    justifyContent: "center",
+    marginTop: "20px"
+  }}
+>
+  <button
+    onClick={onTrack}
+    style={{
+      padding: "12px 24px",
+      borderRadius: 999,
+      border: "none",
+      background: "#2563eb",
+      color: "#fff",
+      fontWeight: 600,
+      cursor: "pointer"
+    }}
+  >
+    Track Donation
+  </button>
+
+  <button
+    onClick={onStartOver}
+    style={{
+      padding: "12px 24px",
+      borderRadius: 999,
+      border: "none",
+      background: "var(--color-forest)",
+      color: "#fff",
+      fontWeight: 600,
+      cursor: "pointer"
+    }}
+  >
+    Donate Again
+  </button>
+</div>
     </div>
   );
 }

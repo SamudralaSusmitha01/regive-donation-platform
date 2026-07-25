@@ -155,3 +155,35 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.match-card__why {
+    margin: 18px 0;
+    padding: 14px;
+    border-radius: 12px;
+    background: #f7faf8;
+}
+
+.match-card__why h4 {
+    margin-bottom: 8px;
+    color: #0f5132;
+}
+
+.match-card__why ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.match-card__why li {
+    margin: 6px 0;
+    color: #444;
+}
+
+.match-card__items h4 {
+    margin: 18px 0 12px;
+}
+
+.match-card__item {
+    border-top: 1px solid #eee;
+    padding-top: 12px;
+    margin-top: 12px;
+}

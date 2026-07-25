@@ -63,15 +63,44 @@ export default function MatchResults({ matches, error, onRetry, onSelectNgo, onJ
               Distance unavailable - enable location to see how far this NGO is
             </div>
           )}
-          {m.matchedItems.map((item, i) => (
-            <div className="match-card__item" key={i}>
-              <div className="match-card__item-top">
-                <span className="match-card__item-label">{item.itemLabel}</span>
-                <CategoryTag category={item.category} size="sm" />
-              </div>
-              <div className="match-card__reasons">{item.reasons.join(" · ")}</div>
-            </div>
-          ))}
+          <div className="match-card__why">
+  <h4>Why this NGO?</h4>
+
+  <ul>
+    {[
+      ...new Set(
+        m.matchedItems.flatMap((item) => item.reasons)
+      ),
+    ].map((reason, index) => (
+      <li key={index}>{reason}</li>
+    ))}
+  </ul>
+</div>
+
+<div className="match-card__items">
+  <h4>Matched Items</h4>
+
+  {m.matchedItems.map((item, i) => (
+    <div className="match-card__item" key={i}>
+      <div className="match-card__item-top">
+        <span className="match-card__item-label">
+          {item.itemLabel}
+        </span>
+
+        <CategoryTag
+          category={item.category}
+          size="sm"
+        />
+      </div>
+
+      <div className="match-card__reasons">
+        {item.reasons.map((reason, idx) => (
+          <div key={idx}>• {reason}</div>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
           <button className="match-card__select" onClick={() => onSelectNgo(m)}>
             Schedule pickup with {m.ngoName}
           </button>

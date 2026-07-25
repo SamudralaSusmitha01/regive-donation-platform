@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { PackageCheck, Clock, CalendarClock, ArrowLeft } from "lucide-react";
 import { fetchDonorSubmissions } from "../lib/api.js";
 import CategoryTag from "./CategoryTag.jsx";
+import TrackingTimeline from "./TrackingTimeline.jsx";
 import "./DonorDashboard.css";
 
 const DONATED_STATUSES = ["collected", "delivered", "acknowledged"];
@@ -27,7 +28,7 @@ function formatDate(iso) {
   return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
-function SubmissionRow({ sub }) {
+function SubmissionRow({ sub, onTrack }) {
   return (
     <div className="donor-dash__row">
       <div className="donor-dash__row-top">
@@ -45,11 +46,17 @@ function SubmissionRow({ sub }) {
           Pickup {formatDate(sub.pickup_date)} · {sub.pickup_time_slot}
         </div>
       )}
+      <button
+  className="track-btn"
+  onClick={() => onTrack(sub)}
+>
+  Track Donation
+</button>
     </div>
   );
 }
 
-function Section({ title, icon: Icon, subs, emptyText }) {
+function Section({ title, icon: Icon, subs, emptyText, onTrack }) {
   return (
     <div className="donor-dash__section">
       <div className="donor-dash__section-title">
@@ -60,7 +67,7 @@ function Section({ title, icon: Icon, subs, emptyText }) {
       {subs.length === 0 ? (
         <p className="donor-dash__empty">{emptyText}</p>
       ) : (
-        subs.map((sub) => <SubmissionRow key={sub.id} sub={sub} />)
+        subs.map((sub) => <SubmissionRow key={sub.id} sub={sub} onTrack={onTrack} />)
       )}
     </div>
   );
@@ -74,7 +81,7 @@ function Section({ title, icon: Icon, subs, emptyText }) {
  * pending (waiting on a match). Looked up by email since there's no
  * login system - the email is remembered locally after any submission.
  */
-export default function DonorDashboard({ onBack }) {
+export default function DonorDashboard({ onBack, onTrack }) {
   const [email, setEmail] = useState(() => localStorage.getItem("regive_donor_email") || "");
   const [inputEmail, setInputEmail] = useState(email);
   const [submissions, setSubmissions] = useState(null);
@@ -133,22 +140,25 @@ export default function DonorDashboard({ onBack }) {
             return (
               <>
                 <Section
-                  title="Donated"
-                  icon={PackageCheck}
-                  subs={groups.donated}
-                  emptyText="Nothing collected yet."
-                />
+    title="Donated"
+    icon={PackageCheck}
+    subs={groups.donated}
+    emptyText="Nothing collected yet."
+    onTrack={onTrack}
+/>
                 <Section
                   title="Scheduled"
                   icon={CalendarClock}
                   subs={groups.scheduled}
                   emptyText="No pickups booked right now."
+                  onTrack={onTrack}
                 />
                 <Section
                   title="Pending"
                   icon={Clock}
                   subs={groups.pending}
                   emptyText="Nothing waiting on a match."
+                  onTrack={onTrack}
                 />
               </>
             );

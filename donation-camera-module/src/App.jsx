@@ -14,7 +14,7 @@ import DemandHighlights from "./components/DemandHighlights.jsx";
 import Loader from "./components/Loader.jsx";
 import { runDetection, preloadModel } from "./lib/serverDetection.js";
 import { matchCart, createSubmission, createWaitlistEntry } from "./lib/api.js";
-
+import DonationTracking from "./components/DonationTracking.jsx";
 const STEP_INDEX = {
   camera: 0,
   detecting: 1,
@@ -41,7 +41,7 @@ export default function App() {
   const [waitlisting, setWaitlisting] = useState(false);
   const [waitlistError, setWaitlistError] = useState(null);
   const [waitlistResult, setWaitlistResult] = useState(null);
-
+  const [trackingDonation, setTrackingDonation] = useState(null);
   useEffect(() => {
     preloadModel();
   }, []);
@@ -104,15 +104,26 @@ export default function App() {
     setScheduleError(null);
     try {
       const result = await createSubmission({
-        donor,
-        items: confirmedItems,
-        ngoId: selectedNgo.ngoId,
-        pickupDate,
-        pickupSlot
-      });
-      localStorage.setItem("regive_donor_email", donor.email);
-      setConfirmation(result);
-      setScreen("confirmed");
+  donor,
+  items: confirmedItems,
+  ngoId: selectedNgo.ngoId,
+  pickupDate,
+  pickupSlot
+});
+console.log("Submission Response:", result);
+// Save donor email
+localStorage.setItem("regive_donor_email", donor.email);
+
+// Save the latest submission id
+localStorage.setItem("latestSubmissionId", result.submissionId);
+
+setConfirmation(result);
+setScreen("confirmed");
+
+// 👇 Print what the backend returns
+
+
+
     } catch (err) {
       setScheduleError(err.message);
     } finally {
@@ -229,6 +240,7 @@ export default function App() {
             items={confirmedItems}
             onStartOver={resetAll}
             onViewDashboard={() => setScreen("dashboard")}
+            onTrack={() => setScreen("dashboard")}
           />
         </div>
       );
@@ -259,11 +271,26 @@ export default function App() {
         </div>
       );
     }
-
+    if (screen === "tracking") {
+  return (
+    <div className="screen-enter">
+      <DonationTracking
+        donation={trackingDonation}
+        onBack={() => setScreen("dashboard")}
+      />
+    </div>
+  );
+}
     if (screen === "dashboard") {
       return (
         <div className="screen-enter">
-          <DonorDashboard onBack={() => setScreen("start")} />
+          <DonorDashboard
+  onBack={() => setScreen("start")}
+  onTrack={(donation) => {
+    setTrackingDonation(donation);
+    setScreen("tracking");
+  }}
+/>
         </div>
       );
     }

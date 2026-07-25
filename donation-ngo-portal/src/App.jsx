@@ -10,10 +10,30 @@ import { getInitialTheme, setTheme } from "./lib/theme.js";
 import "./portal.css";
 
 const NAV_ITEMS = [
-  { key: "dashboard", label: "Dashboard" },
-  { key: "needs", label: "Needs" },
-  { key: "completed", label: "Completed" },
-  { key: "donations", label: "Donations" }
+  {
+    key: "dashboard",
+    icon: "🏠",
+    label: "Dashboard",
+    desc: "Overview"
+  },
+  {
+    key: "needs",
+    icon: "📦",
+    label: "Needs",
+    desc: "Manage Requests"
+  },
+  {
+    key: "donations",
+    icon: "🎁",
+    label: "Donations",
+    desc: "Incoming"
+  },
+  {
+    key: "completed",
+    icon: "✅",
+    label: "Completed",
+    desc: "History"
+  }
 ];
 
 export default function App() {
@@ -76,16 +96,23 @@ export default function App() {
         </div>
 
         <nav className="sidebar__nav">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.key}
-              className={`sidebar__link ${tab === item.key ? "active" : ""}`}
-              onClick={() => setTab(item.key)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
+  {NAV_ITEMS.map((item) => (
+    <button
+      key={item.key}
+      className={`sidebar-link ${tab === item.key ? "active" : ""}`}
+      onClick={() => setTab(item.key)}
+    >
+      <span className="sidebar-link-icon">
+        {item.icon}
+      </span>
+
+      <div className="sidebar-link-text">
+        <span>{item.label}</span>
+        <small>{item.desc}</small>
+      </div>
+    </button>
+  ))}
+</nav>
 
         <button className="theme-toggle" onClick={toggleTheme} title="Toggle light/dark theme">
           {theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode"}

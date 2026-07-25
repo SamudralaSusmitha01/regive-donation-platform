@@ -1,0 +1,123 @@
+/* DonationTracking.css */
+
+/* DonationTracking.css */
+
+.tracking-page {
+  min-height: 100vh;
+  width: 95%;
+  max-width: 1600px;   /* Increase this if needed */
+  margin: 0 auto;
+
+  background: #f7f9fc;
+  padding: 40px 60px;
+  font-family: "Inter", sans-serif;
+}
+
+/* Back Button */
+
+.tracking-back {
+  background: transparent;
+  border: none;
+  color: #2563eb;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: 0.3s;
+}
+
+.tracking-back:hover {
+  color: #1d4ed8;
+  transform: translateX(-3px);
+}
+
+
+/* Heading */
+
+.tracking-page h1 {
+  font-size: 32px;
+  color: #1f2937;
+  margin-bottom: 30px;
+}
+
+
+/* Main Layout */
+
+.tracking-layout {
+  display: grid;
+  grid-template-columns: 2.5fr 1fr;   /* Was 1.5fr 1fr */
+  gap: 30px;
+  align-items: start;
+}
+
+
+/* Left Timeline Section */
+
+.tracking-left {
+  background: white;
+  padding: 15px;
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.tracking-left h3 {
+  color: #111827;
+  margin-bottom: 25px;
+  font-size: 20px;
+}
+
+
+/* Right Details Section */
+
+.tracking-right {
+  background: white;
+  padding: 15px;
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.tracking-right h3 {
+  color: #111827;
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+
+.tracking-right p {
+  background: #f9fafb;
+  padding: 12px 15px;
+  border-radius: 10px;
+  color: #4b5563;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+
+.tracking-right b {
+  color: #111827;
+}
+
+
+/* Status Highlight */
+
+.tracking-right p:nth-child(3) {
+  text-transform: capitalize;
+}
+
+
+/* Responsive */
+
+@media(max-width:900px){
+
+  .tracking-page {
+    padding: 20px;
+  }
+
+  .tracking-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tracking-page h1 {
+    font-size: 26px;
+  }
+}

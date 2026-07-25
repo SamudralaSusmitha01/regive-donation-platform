@@ -1,0 +1,53 @@
+.tracking {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: 18px;
+  position: relative;
+}
+
+.tracking-step {
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+
+.circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #d1d5db;
+  border: 3px solid #d1d5db;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+  transition: 0.3s;
+}
+
+.circle.active {
+  background: #e6f1ea;
+  border-color: #121212;
+}
+
+.line {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  background: #d1d5db;
+  z-index: 1;
+}
+
+.line.active {
+  background: #22c55e;
+}
+
+.tracking-step span {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4b5563;
+  line-height: 1.3;
+}
