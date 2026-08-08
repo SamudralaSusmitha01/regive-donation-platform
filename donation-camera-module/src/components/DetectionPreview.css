@@ -1,0 +1,97 @@
+.preview-page{
+    max-width:900px;
+    margin:auto;
+    padding:30px;
+}
+
+.preview-image{
+    position:relative;
+    margin:25px 0;
+}
+
+.preview-image img{
+    width:100%;
+    border-radius:16px;
+    display:block;
+}
+
+.preview-image canvas{
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+}
+
+.preview-summary{
+    margin-top:20px;
+}
+
+.preview-row{
+    display:flex;
+    justify-content:space-between;
+    padding:10px 0;
+    border-bottom:1px solid #ddd;
+}
+
+.preview-btn{
+    margin-top:25px;
+    width:100%;
+    padding:14px;
+    font-size:17px;
+}
+.detection-preview,
+.review-page,
+.capture-review {
+    min-height: 100vh;
+    background: #F4F7FE;
+}
+.progress-header{
+    background:#ffffff;
+    border-bottom:1px solid #E5E7EB;
+}
+.review-title{
+    color:#1F2937;
+}
+
+.review-subtitle{
+    color:#6B7280;
+}
+.detection-message{
+    background:#ffffff;
+    border-radius:16px;
+    border:1px solid #E5E7EB;
+    color:#374151;
+    box-shadow:0 8px 20px rgba(0,0,0,.06);
+}
+.add-item-btn{
+    background:#EEF2FF;
+    border:2px dashed #6366F1;
+    color:#4F46E5;
+}
+
+.add-item-btn:hover{
+    background:#E0E7FF;
+}
+.review-actions{
+    background:transparent;
+}
+.retake-btn{
+    background:#ffffff;
+    border:2px solid #D1D5DB;
+    color:#374151;
+}
+
+.retake-btn:hover{
+    background:#F3F4F6;
+}
+.confirm-btn{
+    background:linear-gradient(135deg,#4F46E5,#2563EB);
+    color:#fff;
+    border:none;
+}
+
+.confirm-btn:hover{
+    background:linear-gradient(135deg,#4338CA,#1D4ED8);
+}

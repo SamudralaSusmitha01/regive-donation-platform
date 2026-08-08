@@ -1,22 +1,21 @@
 :root {
   /* --- Color: warm, tactile, grounded in a "second life for objects" theme --- */
-  --color-paper: #F1EDE4;
-  --color-paper-raised: #FBF9F4;
+ --color-paper: #F5F7FF;
+--color-paper-raised: #FFFFFF;
   --color-ink: #23201B;
   --color-ink-soft: #5C564A;
-  --color-border: #DDD6C8;
+  --color-border: #E5E7EB;
 
-  --color-forest: #2F5D50;
-  --color-forest-dark: #234942;
-  --color-forest-deep: #16332C;
-  --color-forest-tint: #E3ECE9;
+--color-forest: #4F46E5;
+--color-forest-dark: #4338CA;
+--color-forest-deep: #312E81;
+--color-forest-tint: #EEF2FF;
 
-  --color-marigold: #E8A33D;
-  --color-marigold-tint: #FBEDD7;
+ --color-marigold: #6366F1;
+--color-marigold-tint: #EEF2FF;
 
-  --color-brick: #B0512D;
-  --color-brick-tint: #F7E6DE;
-
+  --color-brick: #2563EB;
+--color-brick-tint: #DBEAFE;
   /* Category tag colors - the signature system, used everywhere a category appears */
   --cat-clothing: #6B5B95;
   --cat-clothing-tint: #ECE8F4;

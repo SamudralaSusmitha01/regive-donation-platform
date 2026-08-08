@@ -1,77 +1,104 @@
 import "./PickupScheduler.css";
 import PackagingChecklist from "./PackagingChecklist.jsx";
+import ImpactCard from "./ImpactCard.jsx";
 
-export default function PickupConfirmation({ result, items, onStartOver, onTrack }) {
+export default function PickupConfirmation({
+  result,
+  items,
+  onStartOver,
+  onTrack,
+}) {
   const dateLabel = new Date(result.pickupDate).toLocaleDateString(undefined, {
     weekday: "long",
     month: "long",
-    day: "numeric"
+    day: "numeric",
   });
 
   return (
     <div className="pickup-confirmation">
-      <div className="pickup-confirmation__title">Pickup scheduled</div>
-      <p style={{ color: "var(--color-ink-soft)", fontSize: 14 }}>{result.ngoName} will collect your donation.</p>
 
-      <div className="pickup-confirmation__card">
-        <div className="pickup-confirmation__row">
-          <span>Date</span>
-          <span>{dateLabel}</span>
+      {/* Header */}
+      <div className="confirmation-header">
+
+        <div className="confirmation-success-icon">
+          🎉
         </div>
-        <div className="pickup-confirmation__row">
-          <span>Time</span>
-          <span>{result.pickupSlot}</span>
-        </div>
-        <div className="pickup-confirmation__row">
-          <span>NGO</span>
-          <span>{result.ngoName}</span>
-        </div>
-        <div className="pickup-confirmation__row">
-          <span>Reference</span>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>{result.submissionId.slice(0, 8)}</span>
-        </div>
+
+        <h1 className="confirmation-title">
+          Pickup Scheduled Successfully!
+        </h1>
+
+        <p className="confirmation-subtitle">
+          Thank you for donating.
+          <br />
+          <strong>{result.ngoName}</strong> will collect your donation during
+          the selected pickup slot.
+        </p>
+
       </div>
+
+      {/* Pickup Details */}
+      <div className="confirmation-details-card">
+
+        <h3>Pickup Details</h3>
+
+        <div className="pickup-confirmation__row">
+          <span>📅 Pickup Date</span>
+          <strong>{dateLabel}</strong>
+        </div>
+
+        <div className="pickup-confirmation__row">
+          <span>🕒 Time Slot</span>
+          <strong>{result.pickupSlot}</strong>
+        </div>
+
+        <div className="pickup-confirmation__row">
+          <span>🏢 NGO Partner</span>
+          <strong>{result.ngoName}</strong>
+        </div>
+
+        <div className="pickup-confirmation__row">
+          <span>🆔 Reference ID</span>
+          <strong>{result.submissionId.slice(0, 8)}</strong>
+        </div>
+
+      </div>
+
+      {/* Donation Impact */}
+      <h3 className="confirmation-section-title">
+        🌍 Donation Impact
+      </h3>
+
+      <ImpactCard items={items} />
+
+      {/* Packaging Checklist */}
+      <h3 className="confirmation-section-title">
+        📦 Before Pickup
+      </h3>
 
       <PackagingChecklist items={items} />
 
-      <div
-  style={{
-    display: "flex",
-    gap: "12px",
-    justifyContent: "center",
-    marginTop: "20px"
-  }}
->
-  <button
-    onClick={onTrack}
-    style={{
-      padding: "12px 24px",
-      borderRadius: 999,
-      border: "none",
-      background: "#2563eb",
-      color: "#fff",
-      fontWeight: 600,
-      cursor: "pointer"
-    }}
-  >
-    Track Donation
-  </button>
+      {/* Buttons */}
+      <div className="confirmation-buttons">
 
-  <button
-    onClick={onStartOver}
-    style={{
-      padding: "12px 24px",
-      borderRadius: 999,
-      border: "none",
-      background: "var(--color-forest)",
-      color: "#fff",
-      fontWeight: 600,
-      cursor: "pointer"
-    }}
-  >
-    Donate Again
-  </button>
-</div>
+        {onTrack && (
+          <button
+            className="track-btn"
+            onClick={() => onTrack(result)}
+          >
+            Track Donation
+          </button>
+        )}
+
+        <button
+          className="donate-again-btn"
+          onClick={onStartOver}
+        >
+          Donate Again
+        </button>
+
+      </div>
+
     </div>
   );
 }

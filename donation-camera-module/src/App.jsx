@@ -1,3 +1,6 @@
+import { fetchSettings } from "./lib/settingsApi";
+import DonorLogin from "./components/DonorLogin";
+import GoogleTranslate from "./components/GoogleTranslate";
 import { useState, useEffect } from "react";
 import { Sparkles, Search, Camera } from "lucide-react";
 import CameraCapture from "./components/CameraCapture.jsx";
@@ -15,6 +18,9 @@ import Loader from "./components/Loader.jsx";
 import { runDetection, preloadModel } from "./lib/serverDetection.js";
 import { matchCart, createSubmission, createWaitlistEntry } from "./lib/api.js";
 import DonationTracking from "./components/DonationTracking.jsx";
+import DetectionPreview from "./components/DetectionPreview.jsx";
+import MyProfile from "./components/MyProfile";
+import Settings from "./components/Settings";
 const STEP_INDEX = {
   camera: 0,
   detecting: 1,
@@ -28,7 +34,8 @@ const STEP_INDEX = {
 };
 
 export default function App() {
-  const [screen, setScreen] = useState("start");
+  const [packagingChecklist, setPackagingChecklist] = useState(null);
+const [screen, setScreen] = useState("login");
   const [detectedItems, setDetectedItems] = useState([]);
   const [confirmedItems, setConfirmedItems] = useState([]);
   const [matches, setMatches] = useState([]);
@@ -42,23 +49,78 @@ export default function App() {
   const [waitlistError, setWaitlistError] = useState(null);
   const [waitlistResult, setWaitlistResult] = useState(null);
   const [trackingDonation, setTrackingDonation] = useState(null);
-  useEffect(() => {
-    preloadModel();
-  }, []);
+  const [detectionPreview, setDetectionPreview] = useState(null);
+const [appSettings, setAppSettings] = useState({
+  email: localStorage.getItem("regive_donor_email") || "",
+  language: "English",
+  darkMode: false,
+  notifications: true
+});
 
-  const handleCaptureDone = async (photos) => {
-    setScreen("detecting");
-    setDetectionError(null);
+// useEffect(() => {
+//   document.body.classList.toggle(
+//     "dark-mode",
+//     appSettings.darkMode
+//   );
+// }, [appSettings.darkMode]);
+useEffect(() => {
+  document.documentElement.classList.remove("dark-mode");
+  document.body.classList.remove("dark-mode");
+  document.documentElement.style.background = "";
+  document.body.style.background = "";
+  document.body.style.color = "";
+}, []);
+useEffect(() => {
+  const email = localStorage.getItem("regive_donor_email");
+
+  if (!email) return;
+
+  const loadAppSettings = async () => {
     try {
-      const results = await runDetection(photos);
-      setDetectedItems(results);
+      const data = await fetchSettings(email);
+
+      if (data) {
+        setAppSettings({
+          email: data.email,
+          language: data.language || "English",
+          darkMode: Boolean(data.dark_mode),
+          notifications: Boolean(data.notifications)
+        });
+      }
     } catch (err) {
-      console.error("Detection failed:", err);
-      setDetectionError(err.message);
-      setDetectedItems([]);
+      console.error("Failed to load app settings:", err);
     }
-    setScreen("cart");
   };
+
+  loadAppSettings();
+}, []);
+
+const handleCaptureDone = async (photos) => {
+  setScreen("detecting");
+  setDetectionError(null);
+
+  try {
+    const results = await runDetection(photos);
+
+    // Save full detection result
+    setDetectionPreview(results);
+
+    // Keep ItemCart data
+    const allItems = results.flatMap(result => result.items);
+    setDetectedItems(allItems);
+
+    // Show Preview Screen
+    setScreen("preview");
+  } catch (err) {
+    console.error(err);
+
+    setDetectionError(err.message);
+    setDetectedItems([]);
+
+    // Still allow manual editing
+    setScreen("cart");
+  }
+};
 
   /** Best-effort browser geolocation - resolves to null instead of rejecting if denied/unavailable/slow. */
   const getDonorLocation = () =>
@@ -110,6 +172,8 @@ export default function App() {
   pickupDate,
   pickupSlot
 });
+
+setPackagingChecklist(result.packagingChecklist);
 console.log("Submission Response:", result);
 // Save donor email
 localStorage.setItem("regive_donor_email", donor.email);
@@ -165,14 +229,24 @@ setScreen("confirmed");
   const stepIndex = STEP_INDEX[screen];
   const showProgress = stepIndex !== undefined && screen !== "camera" && screen !== "dashboard";
 
-  return (
-    <>
-      {showProgress && <StepProgress currentIndex={stepIndex} />}
-      {renderScreen()}
-    </>
-  );
+return (
+  <>
+    <GoogleTranslate />
+
+    {showProgress && <StepProgress currentIndex={stepIndex} />}
+
+    {renderScreen()}
+  </>
+);
 
   function renderScreen() {
+    if (screen === "login") {
+  return (
+    <DonorLogin
+      onLogin={() => setScreen("start")}
+    />
+  );
+}
     if (screen === "camera") {
       return <CameraCapture onCancel={() => setScreen("start")} onDone={handleCaptureDone} />;
     }
@@ -186,6 +260,25 @@ setScreen("confirmed");
         />
       );
     }
+    if (screen === "preview") {
+
+  if (!detectionPreview || detectionPreview.length === 0) {
+    return <div>No detections found.</div>;
+  }
+
+  const preview = detectionPreview[0];
+
+  return (
+    <div className="screen-enter">
+      <DetectionPreview
+        photo={preview.photo}
+        detections={preview.detections}
+        items={preview.items}
+        onContinue={() => setScreen("cart")}
+      />
+    </div>
+  );
+}
 
     if (screen === "cart") {
       return (
@@ -233,18 +326,47 @@ setScreen("confirmed");
     }
 
     if (screen === "confirmed") {
-      return (
-        <div className="screen-enter">
-          <PickupConfirmation
-            result={confirmation}
-            items={confirmedItems}
-            onStartOver={resetAll}
-            onViewDashboard={() => setScreen("dashboard")}
-            onTrack={() => setScreen("dashboard")}
-          />
+  return (
+    <div className="screen-enter">
+
+      <PickupConfirmation
+        result={confirmation}
+        items={confirmedItems}
+        onStartOver={resetAll}
+        onViewDashboard={() => setScreen("dashboard")}
+        onTrack={() => setScreen("dashboard")}
+      />
+
+      {packagingChecklist && (
+        <div
+          style={{
+            maxWidth: "900px",
+            margin: "30px auto",
+            background: "#fff",
+            borderRadius: "15px",
+            padding: "25px",
+            boxShadow: "0 10px 30px rgba(0,0,0,.08)"
+          }}
+        >
+          {/* <h2>📦 Packaging Checklist</h2>
+
+          {Object.entries(packagingChecklist).map(([category, steps]) => (
+            <div key={category} style={{ marginBottom: "20px" }}>
+              <h3>{category.toUpperCase()}</h3>
+
+              <ul>
+                {steps.map((step, index) => (
+                  <li key={index}>✅ {step}</li>
+                ))} */}
+              {/* </ul> */}
+            {/* </div>
+          ))} */}
         </div>
-      );
-    }
+      )}
+
+    </div>
+  );
+}
 
     if (screen === "waitlist-form") {
       return (
@@ -281,44 +403,83 @@ setScreen("confirmed");
     </div>
   );
 }
-    if (screen === "dashboard") {
-      return (
-        <div className="screen-enter">
-          <DonorDashboard
-  onBack={() => setScreen("start")}
-  onTrack={(donation) => {
-    setTrackingDonation(donation);
-    setScreen("tracking");
-  }}
-/>
-        </div>
-      );
-    }
+if (screen === "profile") {
+  return (
+    <MyProfile
+      onBack={() => setScreen("dashboard")}
+    />
+  );
+}
 
-    return (
-      <div className="screen-enter">
-        <Hero />
-        <DemandHighlights />
-        <div style={styles.start}>
-          <div style={styles.startBadge}>Donation platform</div>
-          <h1 style={styles.startTitle}>
-            Give it a <span style={{ color: "var(--color-marigold)" }}>second life</span>
-          </h1>
-          <p style={styles.startSubtitle}>
-            Photograph what you'd like to donate — we'll match it with an NGO that needs exactly that.
-          </p>
-          <button className="btn-primary-lg" onClick={() => setScreen("camera")}>
-            <Camera size={19} strokeWidth={2.25} style={{ marginRight: 8, verticalAlign: -4 }} />
-            Open camera
-          </button>
-          <div>
-            <button className="btn-text-link" onClick={() => setScreen("dashboard")}>
-              View my donations
-            </button>
-          </div>
-        </div>
+if (screen === "settings") {
+  return (
+    <Settings
+  settings={appSettings}
+  setSettings={setAppSettings}
+  onBack={() => setScreen("dashboard")}
+  onLogout={() => setScreen("login")}
+/>
+  );
+}
+
+
+  if (screen === "dashboard") {
+  return (
+    <DonorDashboard
+      onBack={() => setScreen("start")}
+      onTrack={(donation) => {
+        setTrackingDonation(donation);
+        setScreen("tracking");
+      }}
+      onProfile={() => setScreen("profile")}
+      onSettings={() => setScreen("settings")}
+    />
+  );
+}
+
+   return (
+  <div className="screen-enter">
+
+    <Hero
+  onOpenCamera={() => setScreen("camera")}
+/>
+
+    <div id="live-requests">
+  <DemandHighlights />
+</div>
+
+    <section className="home-actions">
+
+      <h2>Start Donating</h2>
+
+      <p>
+        Ready to help someone? Capture your donation and let AI find
+        the best NGO.
+      </p>
+
+      <div className="home-buttons">
+
+        <button
+          className="primary-btn"
+          onClick={() => setScreen("camera")}
+        >
+          📷 Open Camera
+        </button>
+
+        <button
+          className="secondary-btn"
+          onClick={() => setScreen("dashboard")}
+        >
+          📦 My Donations
+        </button>
+
       </div>
-    );
+
+    </section>
+
+  </div>
+);
+  
   }
 }
 

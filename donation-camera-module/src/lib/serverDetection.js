@@ -17,13 +17,15 @@ function dataUrlToBlob(dataUrl) {
 
 async function detectItemsInPhoto(photo) {
   const blob = dataUrlToBlob(photo.dataUrl);
+
   const formData = new FormData();
   formData.append("image", blob, "photo.jpg");
-
+  console.log("Sending image to:", `${DETECTION_SERVICE_URL}/detect`);
   const res = await fetch(`${DETECTION_SERVICE_URL}/detect`, {
     method: "POST",
     body: formData
   });
+  console.log("Response:", res.status);
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -31,16 +33,20 @@ async function detectItemsInPhoto(photo) {
   }
 
   const data = await res.json();
-
-  return data.items.map((item, i) => ({
-    id: `${photo.id}-det-${i}`,
-    sourcePhotoId: photo.id,
-    sourceThumbnail: photo.dataUrl,
-    category: item.category,
-    label: item.label,
-    quantity: item.quantity,
-    confidence: item.confidence
-  }));
+  console.log("Detection API Response:", data);
+  return {
+    photo,
+    detections: data.detections || [],
+    items: data.items.map((item, i) => ({
+      id: `${photo.id}-det-${i}`,
+      sourcePhotoId: photo.id,
+      sourceThumbnail: photo.dataUrl,
+      category: item.category,
+      label: item.label,
+      quantity: item.quantity,
+      confidence: item.confidence
+    }))
+  };
 }
 
 /**
@@ -48,6 +54,5 @@ async function detectItemsInPhoto(photo) {
  * YOLOv8 model server. Same shape as mockDetection/realDetection's runDetection.
  */
 export async function runDetection(photos) {
-  const results = await Promise.all(photos.map(detectItemsInPhoto));
-  return results.flat();
+  return Promise.all(photos.map(detectItemsInPhoto));
 }

@@ -1,0 +1,208 @@
+/* =====================================
+   MY PROFILE PAGE
+===================================== */
+
+.profile-page{
+    min-height:100vh;
+    background:#F8F6F1;
+    padding:60px 20px;
+}
+
+.profile-card{
+    max-width:850px;
+    margin:auto;
+    background:#fff;
+    border-radius:24px;
+    padding:40px;
+    box-shadow:0 15px 40px rgba(0,0,0,.08);
+}
+
+/* ================= HEADER ================= */
+
+.profile-header{
+    text-align:center;
+    margin-bottom:40px;
+}
+
+.profile-avatar{
+    width:120px;
+    height:120px;
+    margin:auto;
+    position:relative;
+    color:#4F46E5;
+}
+
+.camera-btn{
+    position:absolute;
+    right:0;
+    bottom:0;
+    width:38px;
+    height:38px;
+    border:none;
+    border-radius:50%;
+    background:#4F46E5;
+    color:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    box-shadow:0 5px 12px rgba(79,70,229,.3);
+}
+
+.profile-header h1{
+    margin-top:18px;
+    font-size:34px;
+    color:#111827;
+}
+
+.profile-header p{
+    color:#6B7280;
+    margin-top:10px;
+    font-size:15px;
+}
+
+/* ================= SECTION ================= */
+
+.profile-section{
+    margin-top:25px;
+}
+
+.profile-section h3{
+    margin-bottom:20px;
+    color:#111827;
+    font-size:22px;
+}
+
+.profile-input-group{
+    margin-bottom:20px;
+}
+
+.profile-input-group label{
+    display:block;
+    margin-bottom:8px;
+    color:#374151;
+    font-weight:600;
+}
+
+.profile-input{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border:1px solid #E5E7EB;
+    border-radius:14px;
+    padding:14px 16px;
+    background:#F9FAFB;
+    transition:.25s;
+}
+
+.profile-input svg{
+    color:#4F46E5;
+}
+
+.profile-input input{
+    flex:1;
+    border:none;
+    outline:none;
+    background:transparent;
+    font-size:16px;
+}
+
+.profile-input:focus-within{
+    border-color:#4F46E5;
+    box-shadow:0 0 0 4px rgba(79,70,229,.12);
+    background:#fff;
+}
+
+/* ================= STATS ================= */
+
+.profile-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    margin:40px 0;
+}
+
+.stat-card{
+    background:#EEF2FF;
+    border-radius:18px;
+    padding:25px;
+    text-align:center;
+}
+
+.stat-card h2{
+    color:#4F46E5;
+    font-size:34px;
+    margin-bottom:8px;
+}
+
+.stat-card span{
+    color:#374151;
+    font-weight:500;
+}
+
+/* ================= BUTTONS ================= */
+
+.profile-buttons{
+    display:flex;
+    gap:16px;
+}
+
+.profile-back-btn{
+    flex:1;
+    background:#fff;
+    border:2px solid #4F46E5;
+    color:#4F46E5;
+    border-radius:14px;
+    padding:15px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.profile-back-btn:hover{
+    background:#EEF2FF;
+}
+
+.profile-save-btn{
+    flex:2;
+    border:none;
+    background:#4F46E5;
+    color:#fff;
+    border-radius:14px;
+    padding:15px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.profile-save-btn:hover{
+    background:#4338CA;
+}
+
+/* ================= MOBILE ================= */
+
+@media(max-width:768px){
+
+.profile-card{
+    padding:24px;
+}
+
+.profile-stats{
+    grid-template-columns:1fr;
+}
+
+.profile-buttons{
+    flex-direction:column;
+}
+
+.profile-header h1{
+    font-size:28px;
+}
+
+}

@@ -18,6 +18,7 @@ import "./CameraCapture.css";
 export default function CameraCapture({ onDone, onCancel, maxPhotos = 10 }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const fileInputRef = useRef(null);
   const streamRef = useRef(null);
 
   const [status, setStatus] = useState("idle"); // idle | requesting | ready | error
@@ -152,7 +153,41 @@ export default function CameraCapture({ onDone, onCancel, maxPhotos = 10 }) {
       0.85
     );
   };
+  const handleUpload = (e) => {
+  const files = Array.from(e.target.files || []);
 
+  files.forEach((file) => {
+    if (!file.type.startsWith("image/")) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+      const img = new Image();
+
+      img.onload = () => {
+        const photo = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          dataUrl: event.target.result,
+          blob: file,
+          width: img.width,
+          height: img.height,
+          capturedAt: new Date().toISOString()
+        };
+
+        setPhotos((prev) => {
+          if (prev.length >= maxPhotos) return prev;
+          return [...prev, photo];
+        });
+      };
+
+      img.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  e.target.value = "";
+};
   const handleRemovePhoto = (id) => {
     setPhotos((prev) => prev.filter((p) => p.id !== id));
   };
@@ -239,8 +274,21 @@ export default function CameraCapture({ onDone, onCancel, maxPhotos = 10 }) {
           ))}
         </div>
       )}
-
+      <input
+    ref={fileInputRef}
+    type="file"
+    accept="image/*"
+    multiple
+    style={{ display: "none" }}
+    onChange={handleUpload}
+/>
       <div className="camera-capture__controls">
+        <button
+    className="camera-capture__side-btn camera-capture__side-btn--ghost"
+    onClick={() => fileInputRef.current.click()}
+>
+    Upload
+</button>
         <button className="camera-capture__side-btn camera-capture__side-btn--ghost" onClick={onCancel}>
           Cancel
         </button>

@@ -41,3 +41,9 @@ export const fetchAdminHealth = (token) =>
 
 export const fetchAdminMetrics = (token) =>
   request("/api/admin/metrics", { headers: { Authorization: `Bearer ${token}` } });
+export const fetchAnalyticsDashboard = (token) =>
+  request("/api/analytics/dashboard", {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });

@@ -111,3 +111,58 @@ export async function createSubmission({ donor, items, ngoId, pickupDate, pickup
 
   return res.json();
 }
+// export async function donorLogin(email, password) {
+//   const response = await fetch("http://localhost:4000/api/donor/login", {
+//     method: "POST",
+//     headers: {
+//       "Content-Type": "application/json",
+//     },
+//     body: JSON.stringify({
+//       email,
+//       password,
+//     }),
+//   });
+
+//   if (!response.ok) {
+//     throw new Error("Invalid email or password");
+//   }
+
+//   return response.json();
+// }
+export async function donorLogin(email, password) {
+  const response = await fetch("http://localhost:4000/api/donor/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      email,
+      password,
+    }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error);
+  }
+
+  return data;
+}
+// ==================== ADMIN METRICS ====================
+
+export async function fetchAdminMetrics(token) {
+  const response = await fetch(`${API_URL}/api/admin/metrics`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to fetch admin metrics");
+  }
+
+  return data;
+}

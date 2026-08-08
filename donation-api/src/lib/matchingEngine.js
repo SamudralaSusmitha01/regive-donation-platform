@@ -14,10 +14,10 @@ const PRIORITY_WEIGHT = { urgent: 1.0, high: 0.8, medium: 0.6, low: 0.4 };
 
 // Scoring weights - tweak these to change what the engine values most.
 const WEIGHTS = {
-  quantityFit: 0.4,
-  priority: 0.3,
-  labelSimilarity: 0.2,
-  proximity: 0.1
+  quantityFit: 0.25,
+  priority: 0.30,
+  labelSimilarity: 0.20,
+  proximity: 0.15
 };
 
 /** Haversine distance in km between two lat/long points. */
@@ -54,7 +54,12 @@ function proximityScore(donorLoc, ngoLat, ngoLon) {
 function scoreItemAgainstDemand(item, demand, donorLocation, embeddingMap) {
   if (item.category !== demand.category) return null;
 
-  const quantityFit = Math.min(item.quantity / demand.quantity_needed, 1);
+  const donated = Number(item.quantity || 1);
+const needed = Number(demand.quantity_needed || 1);
+
+const quantityFit =
+    Math.min(donated, needed) /
+    Math.max(donated, needed);
   const priority = PRIORITY_WEIGHT[demand.priority] ?? 0.5;
   const label = labelSimilarityFromCache(item.label, demand.item_label, embeddingMap);
   const { score: proximity, km: distanceKmValue } = proximityScore(
@@ -70,11 +75,32 @@ function scoreItemAgainstDemand(item, demand, donorLocation, embeddingMap) {
     WEIGHTS.proximity * proximity;
 
   const reasons = [];
-  if (quantityFit >= 0.8) reasons.push(`Covers ${Math.round(quantityFit * 100)}% of their need`);
-  else if (quantityFit > 0) reasons.push(`Partially covers their need (${Math.round(quantityFit * 100)}%)`);
-  if (demand.priority === "urgent" || demand.priority === "high") reasons.push(`Marked ${demand.priority} priority by the NGO`);
-  if (label >= 0.5) reasons.push("Item is a strong semantic match for what they're asking for");
-  if (distanceKmValue != null && distanceKmValue <= 10) reasons.push(`Only ${distanceKmValue} km away`);
+
+reasons.push(`Category matched: ${item.category}`);
+
+if (quantityFit >= 0.9)
+    reasons.push("Excellent quantity match");
+
+else if (quantityFit >= 0.6)
+    reasons.push("Good quantity match");
+
+else
+    reasons.push("Partial quantity match");
+
+if (demand.priority === "urgent")
+    reasons.push("NGO marked this requirement as URGENT");
+
+else if (demand.priority === "high")
+    reasons.push("High priority requirement");
+
+if (label >= 0.85)
+    reasons.push("Very strong AI semantic similarity");
+
+else if (label >= 0.6)
+    reasons.push("Good semantic similarity");
+
+if (distanceKmValue != null)
+    reasons.push(`${distanceKmValue} km from donor`);
 
   return {
     itemId: item.id,
@@ -127,24 +153,43 @@ export async function matchCartToNgos(cartItems, demands, donorLocation = null, 
 
     if (matchedItems.length === 0) continue;
 
-    const overallScore = Number(
-      (matchedItems.reduce((sum, m) => sum + m.score, 0) / matchedItems.length).toFixed(1)
-    );
+  const overallScore = Number(
+  (
+    matchedItems.reduce((sum, m) => sum + m.score, 0) /
+    matchedItems.length
+  ).toFixed(1)
+);
 
-    // Distance is the same for every item matched to this NGO (it's a
-    // donor-to-NGO distance, not a per-item one) - just take it from the
-    // first scored item that actually has one.
-    const distanceKm = matchedItems.find((m) => m.distanceKm != null)?.distanceKm ?? null;
+// Confidence Grade
+let grade = "C";
 
-    ngoResults.push({
-      ngoId,
-      ngoName: ngoDemands[0].ngo_name,
-      overallScore,
-      distanceKm,
-      itemsMatched: matchedItems.length,
-      itemsInCart: cartItems.length,
-      matchedItems
-    });
+if (overallScore >= 90) {
+  grade = "A+";
+} else if (overallScore >= 80) {
+  grade = "A";
+} else if (overallScore >= 70) {
+  grade = "B";
+} else if (overallScore >= 60) {
+  grade = "C";
+} else {
+  grade = "D";
+}
+
+// Distance is the same for every item matched to this NGO
+const distanceKm =
+  matchedItems.find((m) => m.distanceKm != null)?.distanceKm ?? null;
+
+ngoResults.push({
+  ngoId,
+  ngoName: ngoDemands[0].ngo_name,
+  overallScore,
+  confidence: `${overallScore}%`,
+  grade,
+  distanceKm,
+  itemsMatched: matchedItems.length,
+  itemsInCart: cartItems.length,
+  matchedItems,
+});
   }
 
   ngoResults.sort((a, b) => b.overallScore - a.overallScore);

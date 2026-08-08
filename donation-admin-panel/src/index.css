@@ -7,11 +7,11 @@
      mark the rest of the platform already uses. Extended here with a
      small set of category accents so color carries meaning (each accent
      maps to one data domain) rather than decorating at random. */
-  --pine-950: #0d3229;
-  --pine-900: #123f33;
-  --pine-800: #17513f;
-  --forest-600: #1d6f5c;
-  --forest-500: #268a72;
+  --pine-950: #604698;
+  --pine-900: #32347f;
+  --pine-800: #56398a;
+  --forest-600: #63389b;
+  --forest-500: #878b3b;
   --sage-200: #d7e6db;
 
   --amber-600: #b97a1f;

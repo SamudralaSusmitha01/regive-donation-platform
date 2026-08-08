@@ -14,27 +14,27 @@ body {
   color: var(--color-ink);
 }
 
-#root {
-  max-width: var(--app-max-width);
-  margin: 0 auto;
-  min-height: 100vh;
-  background: var(--color-paper);
-  position: relative;
+#root{
+  width:100%;
+  min-height:100vh;
+  position:relative;
 }
 
 /* Above phone width, stop pretending to be a phone: give the panel its
    own edges, a shadow, and breathing room from the page background. */
-@media (min-width: 640px) {
-  body {
-    padding: 32px 16px;
-  }
+@media(min-width:640px){
 
-  #root {
-    min-height: calc(100vh - 64px);
-    border-radius: var(--radius-lg);
-    box-shadow: 0 20px 60px rgba(22, 51, 44, 0.35);
-    overflow: hidden;
-  }
+body{
+    padding:0;
+}
+
+#root{
+    width:100%;
+    min-height:100vh;
+    border-radius:0;
+    box-shadow:none;
+}
+
 }
 
 #root::before {
@@ -163,4 +163,317 @@ button:active:not(:disabled) {
     transform: none;
   }
 }
+.goog-te-banner-frame.skiptranslate{
+  display:none !important;
+}
 
+body{
+  top:0 !important;
+}
+
+.skiptranslate iframe{
+  display:none !important;
+}
+.landing-topbar{
+    position:fixed;
+    top:18px;
+    right:20px;
+    z-index:9999;
+}
+.home-actions{
+    padding:80px 60px;
+    background:#ffffff;
+    text-align:center;
+}
+
+.home-actions h2{
+    font-size:42px;
+    font-weight:700;
+    color:#1e293b;
+    margin-bottom:20px;
+}
+
+.home-actions p{
+    font-size:18px;
+    color:#64748b;
+    max-width:700px;
+    margin:auto;
+    line-height:1.7;
+}
+
+.home-buttons{
+    display:flex;
+    justify-content:center;
+    gap:25px;
+    margin-top:45px;
+}
+
+.primary-btn{
+    background:linear-gradient(135deg,#5b5cf6,#7c3aed);
+    color:white;
+    border:none;
+    padding:18px 45px;
+    border-radius:14px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.secondary-btn{
+    background:white;
+    border:2px solid #5b5cf6;
+    color:#5b5cf6;
+    padding:18px 45px;
+    border-radius:14px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.primary-btn:hover,
+.secondary-btn:hover{
+    transform:translateY(-2px);
+}
+body.dark-mode {
+  background: #121212;
+  color: #ffffff;
+}
+
+body.dark-mode .settings-page {
+  background: #121212;
+}
+
+/* =========================
+   GLOBAL DARK MODE
+   ========================= */
+
+html.dark-mode,
+html.dark-mode body {
+  background: #121212;
+  color: #ffffff;
+}
+
+html.dark-mode #root {
+  background: #121212;
+  color: #ffffff;
+}
+
+/* Common cards */
+
+html.dark-mode .settings-card,
+html.dark-mode .donor-dashboard,
+html.dark-mode .dashboard-card,
+html.dark-mode .profile-card,
+html.dark-mode .notification-panel,
+html.dark-mode .section-card {
+  background: #1e1e1e;
+  color: #ffffff;
+}
+
+/* Text */
+
+html.dark-mode h1,
+html.dark-mode h2,
+html.dark-mode h3,
+html.dark-mode h4,
+html.dark-mode p,
+html.dark-mode span,
+html.dark-mode label {
+  color: #ffffff;
+}
+
+/* Secondary text */
+
+html.dark-mode .subtitle,
+html.dark-mode .donor-dash__subtitle {
+  color: #cccccc;
+}
+
+/* Inputs */
+
+html.dark-mode input,
+html.dark-mode select,
+html.dark-mode textarea {
+  background: #2a2a2a;
+  color: #ffffff;
+  border-color: #555;
+}
+
+/* Cards / rows */
+
+html.dark-mode .setting-item {
+  background: #242424;
+  border-color: #444;
+}
+
+/* Buttons */
+
+html.dark-mode button {
+  color: #ffffff;
+}
+
+/* Main page backgrounds */
+
+html.dark-mode .screen-enter {
+  background: #121212;
+}
+
+body.dark-mode .subtitle {
+  color: #cccccc;
+}
+
+body.dark-mode .setting-item {
+  border-color: #444;
+  background: #242424;
+}
+
+body.dark-mode .setting-item span {
+  color: #ffffff;
+}
+
+/* =========================================
+   ReGive GLOBAL DARK MODE
+   ========================================= */
+
+body.dark-mode {
+  background: #121212 !important;
+  color: #ffffff !important;
+}
+
+/* Main application backgrounds */
+
+body.dark-mode #root {
+  background: #121212 !important;
+  color: #ffffff !important;
+}
+
+/* Common page containers */
+
+body.dark-mode .screen-enter {
+  background: #121212 !important;
+  color: #ffffff !important;
+}
+
+/* Cards */
+
+body.dark-mode .settings-card,
+body.dark-mode .profile-card,
+body.dark-mode .dashboard-card,
+body.dark-mode .donor-dashboard,
+body.dark-mode .section-card {
+  background: #1e1e1e !important;
+  color: #ffffff !important;
+}
+
+/* Text */
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode p,
+body.dark-mode label,
+body.dark-mode span {
+  color: #ffffff;
+}
+
+/* Inputs */
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background: #2a2a2a !important;
+  color: #ffffff !important;
+  border-color: #555 !important;
+}
+
+/* Settings rows */
+
+body.dark-mode .setting-item {
+  background: #242424 !important;
+  color: #ffffff !important;
+  border-color: #444 !important;
+}
+
+/* =========================================
+   GLOBAL DARK MODE
+   ========================================= */
+/* 
+html.dark-mode,
+html.dark-mode body,
+html.dark-mode #root {
+  background: #121212 !important;
+  color: #ffffff !important;
+} */
+
+/* Main application */
+/* 
+html.dark-mode .screen-enter {
+  background: #121212 !important;
+  color: #ffffff !important;
+} */
+
+/* General text */
+
+html.dark-mode h1,
+html.dark-mode h2,
+html.dark-mode h3,
+html.dark-mode h4,
+html.dark-mode h5,
+html.dark-mode p,
+html.dark-mode span,
+html.dark-mode label {
+  color: #ffffff;
+}
+
+/* White cards */
+
+html.dark-mode .settings-card,
+html.dark-mode .profile-card,
+html.dark-mode .donor-dashboard,
+html.dark-mode .dashboard-card,
+html.dark-mode .profile-page,
+html.dark-mode .card {
+  background: #1e1e1e !important;
+  color: #ffffff !important;
+}
+
+/* Settings */
+
+html.dark-mode .setting-item {
+  background: #242424 !important;
+  color: #ffffff !important;
+  border-color: #444 !important;
+}
+
+/* Inputs */
+
+html.dark-mode input,
+html.dark-mode select,
+html.dark-mode textarea {
+  background: #2a2a2a !important;
+  color: #ffffff !important;
+  border-color: #555 !important;
+}
+
+/* Buttons should keep their existing colors */
+
+html.dark-mode button {
+  color: inherit;
+}
+
+/* Keep images normal */
+
+html.dark-mode img {
+  filter: none !important;
+}
+
+html.dark-mode .app-shell {
+  min-height: 100vh;
+  background: #121212;
+  color: #ffffff;
+}
+html,
+body,
+#root {
+  background: #ffffff;
+  color: #111111;
+}

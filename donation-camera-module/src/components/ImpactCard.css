@@ -1,0 +1,58 @@
+.impact-card {
+  margin-top: 22px;
+  padding: 22px;
+  border-radius: 18px;
+  background: linear-gradient(135deg,#effaf3,#ffffff);
+  border: 1px solid #d9e8dc;
+  box-shadow: 0 8px 24px rgba(0,0,0,.06);
+}
+
+.impact-card__title{
+  font-size:18px;
+  font-weight:700;
+  color:#1f2937;
+  margin-bottom:18px;
+}
+
+.impact-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+}
+
+.impact-box{
+  background:white;
+  border-radius:14px;
+  padding:18px;
+  text-align:center;
+  border:1px solid #e5e7eb;
+}
+
+.impact-value{
+  font-size:28px;
+  font-weight:700;
+  color:#15803d;
+}
+
+.impact-label{
+  margin-top:6px;
+  font-size:13px;
+  color:#6b7280;
+}
+
+.impact-score{
+  background:#2563eb;
+}
+
+.impact-score .impact-value,
+.impact-score .impact-label{
+  color:white;
+}
+
+@media(max-width:600px){
+
+  .impact-grid{
+    grid-template-columns:1fr;
+  }
+
+}

@@ -1,10 +1,21 @@
 import { useEffect, useState } from "react";
-import { PackageCheck, Clock, CalendarClock, ArrowLeft } from "lucide-react";
+import {
+  PackageCheck,
+  Clock,
+  CalendarClock,
+  ArrowLeft
+} from "lucide-react";
 import { fetchDonorSubmissions } from "../lib/api.js";
 import CategoryTag from "./CategoryTag.jsx";
-import TrackingTimeline from "./TrackingTimeline.jsx";
+import {
+  Bell,
+  UserCircle2,
+  ChevronDown
+} from "lucide-react";
 import "./DonorDashboard.css";
-
+import NotificationPanel from "./NotificationPanel.jsx";
+import GoogleTranslate from "./GoogleTranslate";
+import "./GoogleTranslate.css";
 const DONATED_STATUSES = ["collected", "delivered", "acknowledged"];
 const SCHEDULED_STATUSES = ["pickup_scheduled"];
 const PENDING_STATUSES = ["draft", "submitted", "matched", "packaging_notified", "waiting_list"];
@@ -81,13 +92,18 @@ function Section({ title, icon: Icon, subs, emptyText, onTrack }) {
  * pending (waiting on a match). Looked up by email since there's no
  * login system - the email is remembered locally after any submission.
  */
-export default function DonorDashboard({ onBack, onTrack }) {
+export default function DonorDashboard({
+  onBack,
+  onTrack,
+  onProfile,
+  onSettings
+}) {
   const [email, setEmail] = useState(() => localStorage.getItem("regive_donor_email") || "");
   const [inputEmail, setInputEmail] = useState(email);
   const [submissions, setSubmissions] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
+  
   useEffect(() => {
     if (!email) return;
     setLoading(true);
@@ -104,67 +120,130 @@ export default function DonorDashboard({ onBack, onTrack }) {
     setEmail(inputEmail.trim());
   };
 
-  return (
-    <div className="donor-dash">
-      <button className="donor-dash__back" onClick={onBack}>
+return (
+  <div className="donor-dash">
+
+    <div className="donor-topbar">
+      <GoogleTranslate />
+
+      <button
+        className="donor-dash__back"
+        onClick={onBack}
+      >
         <ArrowLeft size={16} strokeWidth={2.25} />
         Back
       </button>
-      <h2 className="donor-dash__title">My donations</h2>
-
-      {!email && (
-        <div className="donor-dash__lookup">
-          <p className="donor-dash__lookup-text">Enter the email you donated with to see your history.</p>
-          <input
-            className="donor-dash__lookup-field"
-            type="email"
-            placeholder="you@example.com"
-            value={inputEmail}
-            onChange={(e) => setInputEmail(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleLookup()}
-          />
-          <button className="donor-dash__lookup-btn" onClick={handleLookup}>
-            View my donations
-          </button>
-        </div>
-      )}
-
-      {email && loading && <p className="donor-dash__empty">Loading…</p>}
-      {email && error && <p className="donor-dash__error">{error}</p>}
-
-      {email && submissions && (
-        <>
-          <p className="donor-dash__subtitle">Showing donations for {email}</p>
-          {(() => {
-            const groups = groupByStatus(submissions);
-            return (
-              <>
-                <Section
-    title="Donated"
-    icon={PackageCheck}
-    subs={groups.donated}
-    emptyText="Nothing collected yet."
-    onTrack={onTrack}
-/>
-                <Section
-                  title="Scheduled"
-                  icon={CalendarClock}
-                  subs={groups.scheduled}
-                  emptyText="No pickups booked right now."
-                  onTrack={onTrack}
-                />
-                <Section
-                  title="Pending"
-                  icon={Clock}
-                  subs={groups.pending}
-                  emptyText="Nothing waiting on a match."
-                  onTrack={onTrack}
-                />
-              </>
-            );
-          })()}
-        </>
-      )}
     </div>
-  );
+
+    <h2 className="donor-dash__title">My Donations</h2>
+
+    <div className="donor-dashboard-header">
+
+  <div>
+    <h1>Welcome Back 👋</h1>
+    <p>Manage your donations from one place.</p>
+  </div>
+
+  <div className="dashboard-actions">
+
+  <button
+    className="profile-btn"
+    onClick={onProfile}
+  >
+    👤 My Profile
+  </button>
+
+  <button
+    className="settings-btn"
+    onClick={onSettings}
+  >
+    ⚙ Settings
+  </button>
+
+</div>
+
+</div>
+
+    {!email && (
+      <div className="donor-dash__lookup">
+
+        <p className="donor-dash__lookup-text">
+          Enter the email you donated with to see your history.
+        </p>
+
+        <input
+          className="donor-dash__lookup-field"
+          type="email"
+          placeholder="you@example.com"
+          value={inputEmail}
+          onChange={(e) => setInputEmail(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleLookup()}
+        />
+
+        <button
+          className="donor-dash__lookup-btn"
+          onClick={handleLookup}
+        >
+          View My Donations
+        </button>
+
+      </div>
+    )}
+
+    {email && loading && (
+      <p className="donor-dash__empty">
+        Loading...
+      </p>
+    )}
+
+    {email && error && (
+      <p className="donor-dash__error">
+        {error}
+      </p>
+    )}
+
+    {email && submissions && (
+      <>
+        <p className="donor-dash__subtitle">
+          Showing donations for {email}
+        </p>
+
+        <NotificationPanel submissions={submissions} />
+
+        {(() => {
+          const groups = groupByStatus(submissions);
+
+          return (
+            <>
+              <Section
+                title="Donated"
+                icon={PackageCheck}
+                subs={groups.donated}
+                emptyText="Nothing collected yet."
+                onTrack={onTrack}
+              />
+
+              <Section
+                title="Scheduled"
+                icon={CalendarClock}
+                subs={groups.scheduled}
+                emptyText="No pickups booked right now."
+                onTrack={onTrack}
+              />
+
+              <Section
+                title="Pending"
+                icon={Clock}
+                subs={groups.pending}
+                emptyText="Nothing waiting on a match."
+                onTrack={onTrack}
+              />
+            </>
+          );
+        })()}
+      </>
+    )}
+
+  </div>
+);
 }

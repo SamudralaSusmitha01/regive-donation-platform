@@ -30,48 +30,85 @@ router.post("/", async (req, res) => {
   }
 
   try {
-    console.log("Fetching NGO demands from database...");
+  console.log("Fetching NGO demands from database...");
 
-    const demandsResult = await pool.query(`
-      SELECT
-        d.*,
-        n.name AS ngo_name,
-        n.latitude AS ngo_latitude,
-        n.longitude AS ngo_longitude
-      FROM ngo_demands d
-      JOIN ngos n
-        ON n.id = d.ngo_id
-      WHERE d.status = 'open'
-        AND (
-          d.expiry_date IS NULL
-          OR d.expiry_date >= CURRENT_DATE
+  const demandsResult = await pool.query(`
+    SELECT
+      d.*,
+      n.name AS ngo_name,
+      n.latitude AS ngo_latitude,
+      n.longitude AS ngo_longitude
+    FROM ngo_demands d
+    JOIN ngos n
+      ON n.id = d.ngo_id
+    WHERE d.status = 'open'
+      AND (
+        d.expiry_date IS NULL
+        OR d.expiry_date >= CURRENT_DATE
+      )
+  `);
+
+  const ranked = await matchCartToNgos(
+    items,
+    demandsResult.rows,
+    donorLocation || null
+  );
+
+  // Save the best match (if available)
+  if (ranked.length > 0) {
+    const bestMatch = ranked[0];
+
+    // TODO:
+    // Replace submissionId with the actual donation submission id
+    // Replace donorId with the actual donor id
+
+    const submissionId = req.body.submissionId;
+    const donorId = req.body.donorId;
+
+    if (submissionId && donorId) {
+
+      await pool.query(
+        `
+        INSERT INTO matches
+        (
+          submission_id,
+          ngo_id,
+          match_score,
+          status
         )
-    `);
+        VALUES($1,$2,$3,'proposed')
+        `,
+        [
+          submissionId,
+          bestMatch.ngoId,
+          bestMatch.totalScore
+        ]
+      );
 
-    console.log("NGO Demands Found:", demandsResult.rows.length);
+      await createNotification({
+        donorId,
+        ngoId: bestMatch.ngoId,
+        title: "Donation Matched",
+        message: `Your donation has been matched with ${bestMatch.ngoName}`,
+        type: "success"
+      });
 
-    console.log("Calling Matching Engine...");
-
-    const ranked = await matchCartToNgos(
-      items,
-      demandsResult.rows,
-      donorLocation || null
-    );
-
-    console.log("Matching completed successfully.");
-    console.log("Matches Found:", ranked.length);
-
-    res.json({
-      matches: ranked,
-    });
-  } catch (err) {
-    console.error("========== MATCH ERROR ==========");
-    console.error(err);
-
-    res.status(500).json({
-      error: err.message || "Failed to run matching",
-    });
+      console.log("Match saved.");
+      console.log("Notification created.");
+    }
   }
+
+  res.json({
+    matches: ranked
+  });
+
+} catch (err) {
+  console.error(err);
+
+  res.status(500).json({
+    error: err.message || "Failed to run matching"
+  });
+}
 });
 
 export default router;

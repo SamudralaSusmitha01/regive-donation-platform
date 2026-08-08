@@ -1,0 +1,75 @@
+.notification-card{
+
+    background:#fff;
+    border-radius:18px;
+    padding:24px;
+    margin-bottom:28px;
+    box-shadow:0 8px 20px rgba(0,0,0,.08);
+
+}
+
+.notification-title{
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    font-size:22px;
+    font-weight:700;
+
+    margin-bottom:22px;
+
+}
+
+.notification-item{
+
+    border-left:4px solid #2563eb;
+
+    background:#f9fafb;
+
+    padding:16px 18px;
+
+    border-radius:12px;
+
+    margin-bottom:15px;
+
+}
+
+.notification-heading{
+
+    font-size:16px;
+    font-weight:700;
+
+    color:#111827;
+
+}
+
+.notification-message{
+
+    margin-top:5px;
+
+    color:#4b5563;
+
+    font-size:14px;
+
+}
+
+.notification-ngo{
+
+    margin-top:8px;
+
+    font-weight:600;
+
+    color:#2563eb;
+
+}
+
+.notification-date{
+
+    margin-top:8px;
+
+    font-size:12px;
+
+    color:#9ca3af;
+
+}

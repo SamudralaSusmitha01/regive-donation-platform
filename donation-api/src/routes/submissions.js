@@ -1,7 +1,14 @@
+import { generateChecklist } from "../lib/packagingChecklist.js";
 import { Router } from "express";
 import QRCode from "qrcode";
 import { pool } from "../db.js";
-import { sendNotification, donorPickupConfirmation, ngoNewDonationAlert, waitlistConfirmation } from "../lib/notifications.js";
+import {
+  sendNotification,
+  sendPickupNotifications,
+  donorPickupConfirmation,
+  ngoNewDonationAlert,
+  waitlistConfirmation,
+} from "../lib/notifications.js";
 import { requireNgoAuth } from "../lib/ngoAuth.js";
 import { publishToNgo } from "../lib/ngoEvents.js";
 
@@ -74,13 +81,23 @@ router.post("/waitlist", async (req, res) => {
     await client.query("COMMIT");
 
     try {
-      const msg = waitlistConfirmation({ donorName: donor.name, items });
-      await sendNotification({
-        submissionId,
-        recipient: donor.email,
-        subject: msg.subject,
-        body: msg.body
-      });
+      const msg = waitlistConfirmation({
+  donorName: donor.name,
+  items,
+});
+
+await sendNotification({
+  submissionId,
+  recipient: donor.email,
+  phone: donor.phone,
+  subject: msg.subject,
+  body: msg.body,
+});
+
+await waitlistConfirmation({
+  donorName: donor.name,
+  items,
+});
     } catch (notifyErr) {
       console.error("Notification failed (waitlist submission still succeeded):", notifyErr);
     }
@@ -155,6 +172,7 @@ router.get("/", async (req, res) => {
 //   pickupSlot: "9:00 AM - 11:00 AM"
 // }
 router.post("/", async (req, res) => {
+  console.log("POST /api/submissions called");
   const { donor, items, ngoId, pickupDate, pickupSlot } = req.body;
 
   if (!donor?.name || !donor?.email) {
@@ -189,7 +207,7 @@ router.post("/", async (req, res) => {
     // Create the submission, already scheduled since the donor picked a slot
     const submissionResult = await client.query(
       `INSERT INTO donation_submissions (donor_id, status, pickup_date, pickup_time_slot)
-       VALUES ($1, 'pickup_scheduled', $2, $3)
+       VALUES ($1, 'packaging_notified', $2, $3)
        RETURNING id, created_at`,
       [donorId, pickupDate, pickupSlot]
     );
@@ -205,27 +223,48 @@ router.post("/", async (req, res) => {
     }
 
     // Record the accepted match
-    await client.query(
-      `INSERT INTO matches (submission_id, ngo_id, status) VALUES ($1, $2, 'accepted')`,
-      [submissionId, ngoId]
-    );
+//     await client.query(
+// `
+// INSERT INTO donation_status_history
+// (submission_id,status,changed_by_ngo_id)
+// VALUES
+// ($1,'matched',$2),
+// ($1,'packaging_notified',$2),
+// ($1,'pickup_scheduled',$2)
+// `,
+// [submissionId, ngoId]
+// );
 
     // Log the tracking history. Both stages happen together at submission
     // time in the current flow (donor picks NGO + slot in one step), but
     // recording both keeps the timeline meaningful rather than skipping
     // straight to "pickup_scheduled" with no "matched" entry before it.
+    // await client.query(
+    //   `INSERT INTO donation_status_history (submission_id, status, changed_by_ngo_id)
+    //    VALUES ($1, 'matched', $2), ($1, 'pickup_scheduled', $2)`,
+    //   [submissionId, ngoId]
+    // );
     await client.query(
-      `INSERT INTO donation_status_history (submission_id, status, changed_by_ngo_id)
-       VALUES ($1, 'matched', $2), ($1, 'pickup_scheduled', $2)`,
-      [submissionId, ngoId]
-    );
+`
+INSERT INTO donation_status_history
+(submission_id,status,changed_by_ngo_id)
+VALUES
+($1,'matched',$2),
+($1,'packaging_notified',$2)
+`,
+[submissionId, ngoId]
+);
 
-    const ngoResult = await client.query(`SELECT name, email FROM ngos WHERE id = $1`, [ngoId]);
+    const ngoResult = await client.query(`SELECT
+name,
+email,
+phone
+FROM ngos WHERE id = $1`, [ngoId]);
 
     await client.query("COMMIT");
 
     const ngo = ngoResult.rows[0];
-
+    const packagingChecklist = generateChecklist(items);
     // Real-time push to the NGO portal, if they're currently connected -
     // the whole point of this feature: no refresh needed to see a new
     // donation show up.
@@ -238,46 +277,97 @@ router.post("/", async (req, res) => {
     // Notifications are best-effort - sent after the transaction commits so
     // a notification hiccup never rolls back a real submission.
     try {
-      const donorMsg = donorPickupConfirmation({
-        donorName: donor.name,
-        ngoName: ngo?.name || "the NGO",
-        pickupDate,
-        pickupSlot
-      });
-      await sendNotification({
-        submissionId,
-        recipient: donor.email,
-        subject: donorMsg.subject,
-        body: donorMsg.body
-      });
+      // const donorMsg = donorPickupConfirmation({
+      //   donorName: donor.name,
+      //   ngoName: ngo?.name || "the NGO",
+      //   pickupDate,
+      //   pickupSlot
+      // });
+      // await sendNotification({
+      //   submissionId,
+      //   recipient: donor.email,
+      //   phone: donor.phone,
+      //   subject: donorMsg.subject,
+      //   body: donorMsg.body
+      // });
+       await sendPickupNotifications({
+    submissionId,
+    donor,
+    ngo:ngo.name,
+    pickupDate,
+    pickupSlot,
+    items,
+});
+await pool.query(
+  `
+  UPDATE donation_submissions
+  SET status = 'pickup_scheduled'
+  WHERE id = $1
+  `,
+  [submissionId]
+);
 
+await pool.query(
+`
+INSERT INTO donation_status_history
+(submission_id, status, changed_by_ngo_id, note)
+VALUES
+($1, 'pickup_scheduled', $2, 'Pickup notification sent')
+`,
+[submissionId, ngoId]
+);
+// Automatically acknowledge once donation is delivered
+// if (stage === "delivered") {
+
+//   await pool.query(
+//     `
+//     UPDATE donation_submissions
+//     SET status = 'acknowledged'
+//     WHERE id = $1
+//     `,
+//     [id]
+//   );
+
+//   await pool.query(
+//     `
+//     INSERT INTO donation_status_history
+//     (submission_id,status,note)
+//     VALUES
+//     ($1,'acknowledged','Donation successfully received by NGO')
+//     `,
+//     [id]
+//   );
+
+// }
       if (ngo?.email) {
-        const ngoMsg = ngoNewDonationAlert({
-          ngoName: ngo.name,
-          donorName: donor.name,
-          items,
-          pickupDate,
-          pickupSlot
-        });
-        await sendNotification({
-          submissionId,
-          recipient: ngo.email,
-          subject: ngoMsg.subject,
-          body: ngoMsg.body
-        });
+        // const ngoMsg = ngoNewDonationAlert({
+        //   ngoName: ngo.name,
+        //   donorName: donor.name,
+        //   items,
+        //   pickupDate,
+        //   pickupSlot
+        // });
+        // await sendNotification({
+        //   submissionId,
+        //   recipient: ngo.email,
+        //   phone: ngo.phone,
+        //   subject: ngoMsg.subject,
+        //   body: ngoMsg.body
+        // });
       }
     } catch (notifyErr) {
       console.error("Notification failed (submission still succeeded):", notifyErr);
     }
 
     res.status(201).json({
-      submissionId,
-      status: "pickup_scheduled",
-      pickupDate,
-      pickupSlot,
-      ngoName: ngo?.name || null,
-      createdAt: submissionResult.rows[0].created_at
-    });
+    submissionId,
+    status: "pickup_scheduled",
+    pickupDate,
+    pickupSlot,
+    ngoName: ngo?.name || null,
+    packagingChecklist,
+    createdAt: submissionResult.rows[0].created_at
+});
   } catch (err) {
     await client.query("ROLLBACK");
     if (err.code === "23503") {
@@ -482,6 +572,20 @@ router.get("/:id/checkin/:stage", async (req, res) => {
     }
 
     const submission = result.rows[0];
+//     await sendPickupNotifications({
+//     submissionId: submission.id,
+
+//     donor: {
+//         name: donor_name,
+//         email: donor_email,
+//         phone: donor_phone
+//     },
+
+//     ngo: matchedNgo.ngo_name,
+
+//     pickupDate: pickup_date,
+//     pickupSlot: pickup_slot
+// });
     if (submission.scan_token !== token) {
       return res.status(403).json({ error: "Invalid scan token" });
     }
@@ -501,7 +605,28 @@ router.get("/:id/checkin/:stage", async (req, res) => {
        VALUES ($1, $2, 'Auto-advanced via QR scan check-in')`,
       [id, stage]
     );
+if (stage === "delivered") {
 
+  await pool.query(
+    `
+    UPDATE donation_submissions
+    SET status = 'acknowledged'
+    WHERE id = $1
+    `,
+    [id]
+  );
+
+  await pool.query(
+    `
+    INSERT INTO donation_status_history
+    (submission_id,status,note)
+    VALUES
+    ($1,'acknowledged','Donation successfully received by NGO')
+    `,
+    [id]
+  );
+
+}
     res.json({ ok: true, status: stage, alreadyDone: false });
   } catch (err) {
     console.error(err);

@@ -1,3 +1,4 @@
+import GoogleTranslate from "./GoogleTranslate";
 import { useState, useEffect } from "react";
 import {
   getNgoStats,
@@ -45,16 +46,18 @@ setError(null);
           </span>
 
           <h1 className="hero-title">
-            Welcome back,
-            <br />
-            {ngo.name}
-          </h1>
+  Welcome Back,
+  <br />
+  {ngo.name}
+</h1>
 
           <p className="hero-description">
             Manage your organization's needs, receive AI-powered donation
             matches and maximize your social impact.
           </p>
-
+           <div className="language-container">
+  <GoogleTranslate />
+</div>
           <div className="hero-buttons">
 
             <button
@@ -65,11 +68,11 @@ setError(null);
             </button>
 
             <button
-              className="hero-btn hero-btn-secondary"
-              onClick={() => onNavigate("donations")}
-            >
-              🎁 View Donations
-            </button>
+  className="hero-btn hero-btn-secondary"
+  onClick={() => onNavigate("donations")}
+>
+  View Donations
+</button>
 
           </div>
 

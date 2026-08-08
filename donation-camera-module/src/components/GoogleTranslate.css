@@ -1,0 +1,19 @@
+#google_translate_element {
+  display: flex;
+  align-items: center;
+}
+
+.goog-te-gadget {
+  font-size: 0;
+}
+
+.goog-te-gadget-simple {
+  border-radius: 8px !important;
+  border: none !important;
+  background: white !important;
+  padding: 6px 10px !important;
+}
+
+.goog-te-gadget img {
+  display: none !important;
+}

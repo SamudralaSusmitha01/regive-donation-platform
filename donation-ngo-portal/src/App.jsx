@@ -1,3 +1,4 @@
+import NotificationBell from "./components/NotificationBell";
 import { useState, useEffect } from "react";
 import Login from "./components/Login.jsx";
 import Dashboard from "./components/Dashboard.jsx";
@@ -41,7 +42,7 @@ export default function App() {
   const [checkedSession, setCheckedSession] = useState(false);
   const [tab, setTab] = useState("dashboard");
   const [theme, setThemeState] = useState(getInitialTheme);
-
+  const [collapsed, setCollapsed] = useState(false);
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -84,16 +85,36 @@ export default function App() {
 
   return (
     <div className="shell">
-      <aside className="sidebar">
+      <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
         <div className="sidebar__brand">
-          <span className="brand-mark" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 34 34" fill="none">
-              <path d="M17 3 C 9 3 4 9 4 17 C 4 25 9 31 17 31" stroke="#fff" strokeWidth="2.5" fill="none" />
-              <path d="M12 17 L 16 21 L 24 11" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <span>Regive</span>
-        </div>
+
+  <button
+    className="sidebar-toggle"
+    onClick={() => setCollapsed(!collapsed)}
+  >
+    ☰
+  </button>
+
+  <span className="brand-mark" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 34 34" fill="none">
+      <path
+        d="M17 3 C 9 3 4 9 4 17 C 4 25 9 31 17 31"
+        stroke="#fff"
+        strokeWidth="2.5"
+      />
+      <path
+        d="M12 17 L16 21 L24 11"
+        stroke="#fff"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  </span>
+
+  {!collapsed && <span>ReGive NGO</span>}
+
+</div>
 
         <nav className="sidebar__nav">
   {NAV_ITEMS.map((item) => (
@@ -106,31 +127,59 @@ export default function App() {
         {item.icon}
       </span>
 
+      {!collapsed && (
       <div className="sidebar-link-text">
         <span>{item.label}</span>
         <small>{item.desc}</small>
       </div>
+      )}
     </button>
   ))}
 </nav>
 
-        <button className="theme-toggle" onClick={toggleTheme} title="Toggle light/dark theme">
-          {theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode"}
-        </button>
+        <button
+    className="theme-toggle"
+    onClick={toggleTheme}
+>
+    {collapsed
+        ? (theme === "dark" ? "☀️" : "🌙")
+        : (theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode")}
+</button>
 
-        <div className="sidebar__org">
+        {!collapsed && (
+<div className="sidebar__org">
           <div className="sidebar__org-name">{ngo.name}</div>
           <div className="sidebar__org-email">{ngo.email}</div>
           <button className="sidebar__logout" onClick={handleLogout}>Sign out</button>
         </div>
+        )}
       </aside>
 
-      <main className="content">
-        {tab === "dashboard" && <Dashboard ngo={ngo} onNavigate={setTab} />}
-        {tab === "needs" && <NeedsRegistry ngo={ngo} />}
-        {tab === "completed" && <CompletedNeeds ngo={ngo} />}
-        {tab === "donations" && <IncomingDonations ngo={ngo} />}
-      </main>
+     <main className="content">
+
+  <div className="topbar">
+
+    <NotificationBell ngoId={ngo.id} />
+
+  </div>
+
+  {tab === "dashboard" && (
+    <Dashboard ngo={ngo} onNavigate={setTab} />
+  )}
+
+  {tab === "needs" && (
+    <NeedsRegistry ngo={ngo} />
+  )}
+
+  {tab === "completed" && (
+    <CompletedNeeds ngo={ngo} />
+  )}
+
+  {tab === "donations" && (
+    <IncomingDonations ngo={ngo} />
+  )}
+
+</main>
     </div>
   );
 }

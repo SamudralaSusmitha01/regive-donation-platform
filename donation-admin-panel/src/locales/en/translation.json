@@ -1,0 +1,14 @@
+{
+  "welcome": "Welcome back",
+  "search": "Search donations, NGOs...",
+  "donations": "Donations",
+  "ngos": "NGOs",
+  "analytics": "Analytics",
+  "impact": "Impact",
+  "health": "System Health",
+  "logout": "Logout",
+  "totalDonations": "Total Donations",
+  "approvedNGOs": "Approved NGOs",
+  "itemsDelivered": "Items Delivered",
+  "notifications": "Notifications"
+}

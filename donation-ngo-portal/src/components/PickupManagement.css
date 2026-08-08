@@ -1,0 +1,15 @@
+.pickup-management {
+  padding: 24px;
+}
+
+.pickup-card {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+  background: white;
+}
+
+.pickup-card button {
+  margin-top: 10px;
+}
